@@ -156,6 +156,8 @@
     transition: background 0.15s;
   }
   .btn-apply:hover { background: var(--red-dark); }
+  .btn-apply.btn-newmatch { background: transparent; border: 1px solid var(--red); color: var(--red); }
+  .btn-apply.btn-newmatch:hover { background: var(--red-dim); color: #fff; }
 
   /* ── SCORE PANEL ── */
   .score-panel {
@@ -839,6 +841,7 @@
         <input id="input-away" type="text" placeholder="EXTÉRIEUR" maxlength="33">
       </div>
       <button class="btn-apply" onclick="applyNames()">Appliquer</button>
+      <button class="btn-apply btn-newmatch" id="btn-newmatch" onclick="newMatchCtrl(this)" title="Remet tout à zéro : score, chrono, période, sanctions, temps morts, tirs au but, joueurs et noms d'équipes">🔄 Nouveau match</button>
     </div>
   </div>
 
@@ -1557,6 +1560,67 @@
   }
   function toggleTrcCtrl()        { send('trc',{}); }
   function toggleVisibilityCtrl() { send('visibility',{}); }
+
+  // ── NOUVEAU MATCH : remet tout à zéro (panneau + overlay) ──
+  // Confirmation par 2e clic (le bouton devient rouge 3 s).
+  function newMatchCtrl(btn) {
+    confirmClick(btn, doNewMatch, 'Cliquer pour confirmer');
+  }
+
+  function doNewMatch() {
+    // chrono et décomptes
+    clearInterval(timerIv);
+    clearTimeout(ctrlTimeoutIv);
+    min2Timers.home = []; min2Timers.away = [];
+
+    // état
+    ctrl.homeScore = 0; ctrl.awayScore = 0;
+    ctrl.homeSanctions = { red: 0, min2: 0, yellow: 0, blue: 0 };
+    ctrl.awaySanctions = { red: 0, min2: 0, yellow: 0, blue: 0 };
+    ctrl.timerSeconds = 0; ctrl.timerRunning = false;
+    ctrl.shootout = { home: [], away: [] };
+    ctrl.period = 1; ctrl.periodDurationMinutes = 30;
+    ctrl.timeout = false; ctrl.timeoutTeam = null;
+    ctrl.trc = false; ctrl.visible = true;
+    scoreLog = []; statLog.length = 0;
+    roster.home = []; roster.away = [];
+    nextId = 1; liveView = '';
+    closeStatModal();
+
+    // overlay : rechargement (voir le case 'newMatch' côté overlay)
+    bc.postMessage({ action: 'newMatch', payload: {} });
+
+    // interface
+    ['home', 'away'].forEach(t => {
+      document.getElementById(`ctrl-${t}-score`).textContent = 0;
+      ['yellow', 'red', 'blue'].forEach(ty => { document.getElementById(`ctrl-${t}-${ty}`).textContent = 0; });
+      updateMin2Slots(t);
+    });
+    document.getElementById('input-home').value = '';
+    document.getElementById('input-away').value = '';
+    document.getElementById('ctrl-home-name').textContent = 'DOMICILE';
+    document.getElementById('ctrl-away-name').textContent = 'EXTÉRIEUR';
+    document.getElementById('so-home-name').textContent = 'DOMICILE';
+    document.getElementById('so-away-name').textContent = 'EXTÉRIEUR';
+    document.getElementById('pl-home-title').textContent = 'DOMICILE';
+    document.getElementById('pl-away-title').textContent = 'EXTÉRIEUR';
+    document.getElementById('ctrl-period').textContent = PERIOD_LABELS[1];
+    document.getElementById('shootout-panel').classList.remove('show');
+    document.getElementById('input-period-duration').value = 30;
+    document.getElementById('btn-trc').classList.remove('active');
+    const vis = document.getElementById('btn-visibility');
+    vis.innerHTML = '👁 Masquer / afficher le score <span class="shortcut-hint">V</span>';
+    vis.classList.remove('active');
+    document.querySelectorAll('.live-view').forEach(b => b.classList.remove('active'));
+    renderShootoutCtrl();
+    updateTimerDisplay();
+    updateChronoToggleButton();
+    updateTimeoutButtons();
+    persist();
+    renderRoster();
+    syncMatch();
+    document.getElementById('status-bar').innerHTML = '<span class="status-ok">✓ Nouveau match : tout a été remis à zéro</span>';
+  }
 
   function applyNames() {
     const home = document.getElementById('input-home').value.trim() || 'DOMICILE';
