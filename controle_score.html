@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>MHBTV – Panneau de contrôle</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #0e0e0e;
+    --surface:  #181818;
+    --surface2: #222222;
+    --border:   #2e2e2e;
+    --red:      #C8181E;
+    --red-dark: #a51217;
+    --red-dim:  #7a0f13;
+    --yellow:   #F5C400;
+    --orange:   #FF6B00;
+    --blue:     #1565C0;
+    --white:    #FFFFFF;
+    --muted:    #888;
+    --text:     #f0f0f0;
+    --green:    #2E7D32;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--red);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--red);
+    text-transform: uppercase;
+  }
+
+  .logo span { color: var(--text); }
+
+  .header-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #444;
+    margin-left: auto;
+  }
+  .status-dot.live { background: var(--red); box-shadow: 0 0 6px var(--red); animation: pulse 1.2s infinite; }
+
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:0.4 } }
+
+  .status-label { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.05em; }
+
+  /* ── LAYOUT ── */
+  main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 16px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  /* ── TEAM SETUP ── */
+  #team-setup {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 18px;
+  }
+
+  .team-inputs {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .team-input-group { flex: 1; min-width: 160px; }
+
+  .team-input-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 5px;
+  }
+
+  .team-input-group input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 8px 12px;
+    outline: none;
+    letter-spacing: 0.04em;
+    transition: border-color 0.2s;
+  }
+
+  .team-input-group input:focus { border-color: var(--red); }
+
+  .btn-apply {
+    background: var(--red);
+    border: none;
+    color: #fff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    align-self: flex-end;
+    transition: background 0.15s;
+  }
+  .btn-apply:hover { background: var(--red-dark); }
+
+  /* ── SCORE PANEL ── */
+  .score-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 18px;
+  }
+
+  .score-panel .team-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+  }
+
+  .score-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .btn-score {
+    width: 52px; height: 52px;
+    border-radius: 4px;
+    border: none;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.08s, filter 0.1s;
+  }
+  .btn-score:active { transform: scale(0.93); }
+
+  .btn-score.plus  { background: var(--green); color: #fff; }
+  .btn-score.plus:hover { background: #388E3C; }
+  .btn-score.minus { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+  .btn-score.minus:hover { background: #2a2a2a; color: #fff; }
+
+  .score-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    color: var(--text);
+    min-width: 48px;
+    text-align: center;
+    line-height: 1;
+  }
+
+  /* SHORTCUT LABEL */
+  .shortcut-hint {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 1px 5px;
+    letter-spacing: 0.04em;
+    margin-left: 4px;
+    font-family: monospace;
+  }
+
+  .hint-row { font-size: 11px; color: var(--muted); }
+
+  /* ── CHRONO ── */
+  #chrono-panel {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .chrono-display-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .chrono-display {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 52px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: 0.04em;
+    min-width: 130px;
+  }
+
+  .chrono-digit-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .chrono-digit-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .chrono-digit {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    color: var(--text);
+    min-width: 36px;
+    text-align: center;
+    line-height: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 2px;
+  }
+
+  .chrono-sep {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    color: var(--muted);
+    padding: 0 2px;
+    align-self: center;
+  }
+
+  .btn-chrono-arrow {
+    width: 36px;
+    height: 22px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.12s, color 0.12s, border-color 0.12s, transform 0.08s;
+  }
+  .btn-chrono-arrow:hover  { background: #2a2a2a; color: var(--red); border-color: var(--red); }
+  .btn-chrono-arrow:active { transform: scale(0.9); }
+
+  .chrono-btns {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-chrono {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 10px 18px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn-chrono:hover { background: #2a2a2a; border-color: #555; }
+  .btn-chrono.play  { background: var(--green); border-color: var(--green); color: #fff; font-size: 16px; padding: 10px 28px; }
+  .btn-chrono.play:hover { background: #388E3C; }
+  .btn-chrono.stop  { background: var(--red); border-color: var(--red); color: #fff; font-size: 16px; padding: 10px 28px; }
+  .btn-chrono.stop:hover { background: var(--red-dark); }
+
+  .period-block {
+    margin-left: auto;
+    text-align: center;
+  }
+
+  .period-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0.05em;
+  }
+
+  .period-nav {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-top: 6px;
+  }
+
+  .btn-period {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .btn-period:hover { border-color: var(--red); color: var(--red); }
+
+  .period-duration {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .period-duration label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .period-duration input {
+    width: 52px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    padding: 4px 2px;
+    outline: none;
+  }
+  .period-duration input:focus { border-color: var(--red); }
+
+  .remaining-label {
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+    text-align: center;
+  }
+  .remaining-label.overtime { color: var(--red); }
+
+  /* ── SANCTIONS ── */
+  #sanctions-panel {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 18px;
+  }
+
+  .sanction-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .sanction-col-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .sanction-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .sanction-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 10px;
+  }
+
+  .card-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 16px;
+    border-radius: 2px;
+    font-size: 10px;
+    font-weight: 700;
+    font-family: 'Barlow', sans-serif;
+    flex-shrink: 0;
+  }
+
+  .chip-red    { background: #D92B2B; color: #fff; }
+  .chip-2min   { background: #FF6B00; color: #fff; font-size: 9px; width: 28px; }
+
+  .sanction-name { font-size: 13px; font-weight: 600; color: var(--text); }
+
+  .sanction-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .btn-sm {
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 3px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s;
+    font-family: 'Barlow Condensed', sans-serif;
+  }
+  .btn-sm:active { transform: scale(0.88); }
+  .btn-sm-plus  { background: var(--red); color: #fff; }
+  .btn-sm-plus:hover  { background: var(--red-dark); }
+  .btn-sm-plus:disabled,
+  .btn-sm-plus.maxed {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    cursor: not-allowed;
+  }
+  .btn-sm-plus:disabled:hover { background: var(--surface); }
+  .btn-sm-minus { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-sm-minus:hover { color: var(--red); border-color: var(--red); }
+
+  .count-badge {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    padding: 1px 8px;
+    min-width: 24px;
+    text-align: center;
+  }
+
+  .min2-slots {
+    display: flex;
+    gap: 4px;
+  }
+
+  .min2-slot {
+    width: 22px;
+    height: 22px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: default;
+    padding: 0;
+    transition: transform 0.1s, background 0.15s, border-color 0.15s;
+  }
+
+  .min2-slot.filled {
+    background: var(--orange);
+    border-color: var(--orange);
+    cursor: pointer;
+  }
+
+  .min2-slot.filled:hover {
+    background: var(--red-dark);
+    border-color: var(--red-dark);
+  }
+
+  .min2-slot.filled:active { transform: scale(0.85); }
+
+  /* ── TEMPS MORT / TRC ── */
+  .btn-timeout {
+    background: #2a2a2a;
+    border: 1px solid #444;
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-timeout:hover { background: #333; border-color: #666; }
+  .btn-timeout.active { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+
+  .score-panel .btn-timeout {
+    width: 100%;
+    margin-bottom: 14px;
+  }
+
+  .chrono-display-wrap .btn-timeout { width: 100%; }
+
+  /* ── OVERLAY VISIBILITY ── */
+  #overlay-panel {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn-overlay {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+  }
+  .btn-overlay:hover { border-color: var(--red); color: var(--red); }
+  .btn-overlay.active { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+
+  /* ── KEYBOARD MAP ── */
+  #kb-map {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 18px;
+  }
+
+  .kb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 6px 20px;
+    margin-top: 8px;
+  }
+
+  .kb-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 3px 0;
+    border-bottom: 1px solid #1f1f1f;
+  }
+
+  .kb-key {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+    padding: 2px 7px;
+    font-family: monospace;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .kb-desc { flex: 1; }
+
+  /* ── STATUS BAR ── */
+  #status-bar {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 18px;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+
+  #status-bar .status-ok { color: #5cb85c; }
+  #status-bar .status-warn { color: var(--yellow); }
+
+  /* ── TIRS AU BUT ── */
+  #shootout-panel {
+    display: none;
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px solid var(--yellow);
+    border-radius: 6px;
+    padding: 14px 18px;
+  }
+  #shootout-panel.show { display: block; }
+
+  .so-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .so-col {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px 14px;
+  }
+
+  .so-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .so-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .so-tally {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 40px; font-weight: 800; line-height: 1; color: var(--yellow);
+  }
+
+  .so-pips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; min-height: 26px; }
+  .so-pip {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid #555;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800; color: #fff; line-height: 1;
+  }
+  .so-pip.goal { background: #2E9E4F; border-color: #2E9E4F; }
+  .so-pip.miss { background: #D92B2B; border-color: #D92B2B; }
+
+  .so-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-so {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+    padding: 9px 14px; border-radius: 4px; cursor: pointer;
+    transition: transform 0.08s, background 0.15s;
+  }
+  .btn-so:active { transform: scale(0.95); }
+  .btn-so.goal { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-so.goal:hover { background: #388E3C; }
+  .btn-so.miss { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn-so.miss:hover { background: var(--red-dark); }
+  .btn-so.undo:hover { border-color: #555; background: #2a2a2a; }
+  .so-footer { margin-top: 12px; }
+
+  /* ── JOUEURS ── */
+  #players-panel {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 18px;
+  }
+  .pl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pl-add { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; font-size: 12px; color: var(--muted); }
+  .pl-add input[type=text], .pl-add input[type=number] {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 4px;
+    color: var(--text); padding: 6px 8px; outline: none; font-family: 'Barlow', sans-serif; min-width: 0;
+  }
+  .pl-add input:focus { border-color: var(--red); }
+  .pl-row {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 4px;
+    padding: 5px 10px; margin-bottom: 5px;
+  }
+  .pl-num { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 18px; min-width: 28px; color: var(--yellow); }
+  .pl-name { flex: 1; font-weight: 600; }
+  .pl-gk { font-size: 10px; font-weight: 700; background: var(--blue); padding: 1px 5px; border-radius: 3px; }
+  .pl-cnt { font-weight: 700; min-width: 20px; text-align: center; }
+  .pl-grp { display: flex; align-items: center; gap: 4px; }
+  .pl-lbl { font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  /* Bouton en attente de confirmation (2e clic) */
+  .armed { background: var(--red) !important; border-color: var(--red) !important; color: #fff !important; }
+
+
+  /* ── ONGLETS ── */
+  #tabs { grid-column: 1 / -1; display: flex; gap: 6px; }
+  .tab-b {
+    flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; padding: 10px; border-radius: 4px; cursor: pointer;
+  }
+  .tab-b:hover { border-color: var(--red); color: var(--text); }
+  .tab-b.on { background: var(--red-dim); border-color: var(--red); color: #fff; }
+  main.tab-stats .pg-match { display: none !important; }
+  main.tab-match .pg-stats { display: none !important; }
+
+  /* ── ONGLET STATISTIQUES ── */
+  #stats-panel {
+    grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 14px 18px;
+  }
+  .st-bar { display: flex; align-items: center; justify-content: center; gap: 18px; margin-bottom: 14px; flex-wrap: wrap; }
+  .st-sc { font-family: 'Barlow Condensed', sans-serif; font-size: 30px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+  .st-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .st-card {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 6px;
+    padding: 8px 12px; margin-bottom: 6px; cursor: pointer; transition: border-color 0.15s, transform 0.08s;
+  }
+  .st-card:hover { border-color: var(--red); }
+  .st-card:active { transform: scale(0.98); }
+  .st-card.gk { border-color: var(--blue); }
+  .st-top { display: flex; align-items: center; gap: 8px; }
+  .st-num { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; color: var(--yellow); min-width: 30px; }
+  .st-card.gk .st-num { color: #4A9FFF; }
+  .st-name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .st-line { display: flex; gap: 14px; margin-top: 4px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .st-line b { color: var(--text); margin-left: 4px; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; }
+  .st-empty { font-size: 12px; color: var(--muted); padding: 6px 0; }
+  .st-foot { margin-top: 10px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  #st-msg { font-size: 12px; font-weight: 600; }
+
+  /* Menu d'actions d'un joueur */
+  #stat-modal { display: none; position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.75); align-items: center; justify-content: center; }
+  #stat-modal.open { display: flex; }
+  .sm-sheet { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--red); border-radius: 8px; padding: 16px 18px; width: min(420px, 92vw); }
+  .sm-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .sm-badge { font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 800; width: 46px; height: 46px; border-radius: 6px; display: flex; align-items: center; justify-content: center; background: var(--surface2); color: var(--yellow); flex-shrink: 0; }
+  .sm-badge.gk { color: #4A9FFF; }
+  .sm-eyebrow { font-size: 11px; color: var(--muted); }
+  .sm-title { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+  .sm-close { margin-left: auto; background: var(--surface2); border: 1px solid var(--border); color: var(--text); width: 30px; height: 30px; border-radius: 50%; cursor: pointer; }
+  .sm-item { display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-radius: 5px; cursor: pointer; font-weight: 600; }
+  .sm-item:hover { background: var(--surface2); }
+  .sm-item span:nth-child(2) { flex: 1; }
+  .sm-item .sm-key { margin-left: auto; }
+  .sm-sep { height: 1px; background: var(--border); margin: 6px 0; }
+
+  .chip-yellow { background: #F5C400; color: #111; }
+  .chip-blue   { background: #1565C0; color: #fff; }
+  .st-card.out { opacity: 0.55; border-color: #D92B2B; }
+  .st-san { display: flex; gap: 5px; margin-top: 6px; align-items: center; }
+  .st-san:empty { display: none; }
+  .sc-card { display: inline-flex; align-items: center; justify-content: center; height: 19px; min-width: 14px; border-radius: 2px; font-size: 10px; font-weight: 800; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+  .sc-card.y { background: #F5C400; }
+  .sc-card.o { background: #FF6B00; color: #fff; padding: 0 5px; }
+  .sc-card.r { background: #D92B2B; }
+  .sc-card.b { background: #1565C0; }
+  .sm-sheet { max-height: 92vh; overflow-y: auto; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">MHB<span>TV</span></div>
+  <div class="header-title">Panneau de contrôle match</div>
+  <div class="status-dot live"></div>
+  <div class="status-label">EN DIRECT</div>
+</header>
+
+<main class="tab-match">
+
+  <!-- ONGLETS -->
+  <div id="tabs">
+    <button class="tab-b on" id="tab-b-match" onclick="showTab('match')">Match</button>
+    <button class="tab-b" id="tab-b-stats" onclick="showTab('stats')">📊 Statistiques</button>
+  </div>
+
+  <!-- ÉQUIPES -->
+  <div id="team-setup" class="pg-match">
+    <div class="section-title">Équipes</div>
+    <div class="team-inputs">
+      <div class="team-input-group">
+        <label>Domicile</label>
+        <input id="input-home" type="text" placeholder="DOMICILE" maxlength="33">
+      </div>
+      <div class="team-input-group">
+        <label>Extérieur</label>
+        <input id="input-away" type="text" placeholder="EXTÉRIEUR" maxlength="33">
+      </div>
+      <button class="btn-apply" onclick="applyNames()">Appliquer</button>
+    </div>
+  </div>
+
+  <!-- SCORE DOMICILE (+ temps mort) -->
+  <div class="score-panel pg-match">
+    <div class="team-label" id="ctrl-home-name">DOMICILE</div>
+    <div class="score-ctrl">
+      <button class="btn-score minus" onclick="send('score',{team:'home',delta:-1})">−</button>
+      <div class="score-val" id="ctrl-home-score">0</div>
+      <button class="btn-score plus"  onclick="send('score',{team:'home',delta:1})">+</button>
+    </div>
+    <button class="btn-timeout" id="btn-timeout-home" onclick="toggleTimeoutCtrl('home')">⏸ Temps mort <span class="shortcut-hint">T</span></button>
+    <div class="hint-row">But <span class="shortcut-hint">Q</span> &nbsp;|&nbsp; Annuler <span class="shortcut-hint">⇧Q</span></div>
+  </div>
+
+  <!-- SCORE VISITEUR (+ temps mort) -->
+  <div class="score-panel pg-match">
+    <div class="team-label" id="ctrl-away-name">EXTÉRIEUR</div>
+    <div class="score-ctrl">
+      <button class="btn-score minus" onclick="send('score',{team:'away',delta:-1})">−</button>
+      <div class="score-val" id="ctrl-away-score">0</div>
+      <button class="btn-score plus"  onclick="send('score',{team:'away',delta:1})">+</button>
+    </div>
+    <button class="btn-timeout" id="btn-timeout-away" onclick="toggleTimeoutCtrl('away')">⏸ Temps mort <span class="shortcut-hint">Y</span></button>
+    <div class="hint-row">But <span class="shortcut-hint">E</span> &nbsp;|&nbsp; Annuler <span class="shortcut-hint">⇧E</span></div>
+  </div>
+
+  <!-- CHRONO (+ TRC sous le temps) -->
+  <div id="chrono-panel" class="pg-match">
+    <div class="chrono-display-wrap">
+      <div class="chrono-digit-group">
+        <div class="chrono-digit-col">
+          <button class="btn-chrono-arrow" onclick="adjustTimeDigit('minTens',1)">▲</button>
+          <div class="chrono-digit" id="ctrl-time-minTens">0</div>
+          <button class="btn-chrono-arrow" onclick="adjustTimeDigit('minTens',-1)">▼</button>
+        </div>
+        <div class="chrono-digit-col">
+          <button class="btn-chrono-arrow" onclick="adjustTimeDigit('minUnits',1)">▲</button>
+          <div class="chrono-digit" id="ctrl-time-minUnits">0</div>
+          <button class="btn-chrono-arrow" onclick="adjustTimeDigit('minUnits',-1)">▼</button>
+        </div>
+        <div class="chrono-sep">:</div>
+        <div class="chrono-digit-col">
+          <button class="btn-chrono-arrow" onclick="adjustTimeDigit('secTens',1)">▲</button>
+          <div class="chrono-digit" id="ctrl-time-secTens">0</div>
+          <button class="btn-chrono-arrow" onclick="adjustTimeDigit('secTens',-1)">▼</button>
+        </div>
+        <div class="chrono-digit-col">
+          <button class="btn-chrono-arrow" onclick="adjustTimeDigit('secUnits',1)">▲</button>
+          <div class="chrono-digit" id="ctrl-time-secUnits">0</div>
+          <button class="btn-chrono-arrow" onclick="adjustTimeDigit('secUnits',-1)">▼</button>
+        </div>
+      </div>
+      <button class="btn-timeout" id="btn-trc" onclick="toggleTrcCtrl()">🟧 TRC <span class="shortcut-hint">U</span></button>
+    </div>
+    <div class="chrono-btns">
+      <button class="btn-chrono play" id="btn-chrono-toggle" onclick="toggleChronoCtrl()">▶ START</button>
+      <button class="btn-chrono" onclick="send('timer',{cmd:'reset'})">↺ RESET</button>
+    </div>
+    <div class="period-block">
+      <div class="period-label" id="ctrl-period">1ÈRE MI-TEMPS</div>
+      <div class="period-nav">
+        <button class="btn-period" onclick="previousPeriodCtrl()">◀ Précédente <span class="shortcut-hint">⇧P</span></button>
+        <button class="btn-period" onclick="nextPeriodCtrl()">Suivante ▶ <span class="shortcut-hint">P</span></button>
+      </div>
+      <div class="period-duration">
+        <label for="input-period-duration">Durée (min)</label>
+        <input type="number" id="input-period-duration" min="1" max="60" value="30" onchange="setPeriodDuration()">
+      </div>
+      <div class="remaining-label" id="ctrl-remaining">Restant : 30:00</div>
+    </div>
+  </div>
+
+  <!-- SANCTIONS -->
+  <div id="sanctions-panel" class="pg-match">
+    <div class="section-title">Sanctions</div>
+    <div class="sanction-grid">
+
+      <div class="sanction-col">
+        <div class="sanction-col-title">Domicile</div>
+        <div class="sanction-buttons">
+          <div class="sanction-row">
+            <span class="card-chip chip-yellow">J</span>
+            <span class="sanction-name">Carton jaune</span>
+            <div class="sanction-controls">
+              <button class="btn-sm btn-sm-minus" onclick="send('sanction',{team:'home',type:'yellow',delta:-1})">−</button>
+              <span class="count-badge" id="ctrl-home-yellow">0</span>
+              <button class="btn-sm btn-sm-plus"  onclick="send('sanction',{team:'home',type:'yellow',delta:1})">+</button>
+            </div>
+          </div>
+          <div class="sanction-row">
+            <span class="card-chip chip-red">R</span>
+            <span class="sanction-name">Carton rouge (disqualification)</span>
+            <span class="shortcut-hint">2</span>
+            <div class="sanction-controls">
+              <button class="btn-sm btn-sm-minus" onclick="send('sanction',{team:'home',type:'red',delta:-1})">−</button>
+              <span class="count-badge" id="ctrl-home-red">0</span>
+              <button class="btn-sm btn-sm-plus"  onclick="send('sanction',{team:'home',type:'red',delta:1})">+</button>
+            </div>
+          </div>
+          <div class="sanction-row">
+            <span class="card-chip chip-2min">2'</span>
+            <span class="sanction-name">2 minutes</span>
+            <span class="shortcut-hint">3</span>
+            <div class="sanction-controls">
+              <div class="min2-slots" id="ctrl-home-2min-slots">
+                <button class="min2-slot" data-idx="0" title="Cliquer pour retirer" onclick="removeMin2Slot('home',0)"></button>
+                <button class="min2-slot" data-idx="1" title="Cliquer pour retirer" onclick="removeMin2Slot('home',1)"></button>
+                <button class="min2-slot" data-idx="2" title="Cliquer pour retirer" onclick="removeMin2Slot('home',2)"></button>
+              </div>
+              <button class="btn-sm btn-sm-plus" id="ctrl-home-2min-add" onclick="send('sanction',{team:'home',type:'min2',delta:1})">+</button>
+            </div>
+          </div>
+          <div class="sanction-row">
+            <span class="card-chip chip-blue">B</span>
+            <span class="sanction-name">Carton bleu (disqualif. + rapport)</span>
+            <div class="sanction-controls">
+              <button class="btn-sm btn-sm-minus" onclick="send('sanction',{team:'home',type:'blue',delta:-1})">−</button>
+              <span class="count-badge" id="ctrl-home-blue">0</span>
+              <button class="btn-sm btn-sm-plus"  onclick="send('sanction',{team:'home',type:'blue',delta:1})">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sanction-col">
+        <div class="sanction-col-title">Extérieur</div>
+        <div class="sanction-buttons">
+          <div class="sanction-row">
+            <span class="card-chip chip-yellow">J</span>
+            <span class="sanction-name">Carton jaune</span>
+            <div class="sanction-controls">
+              <button class="btn-sm btn-sm-minus" onclick="send('sanction',{team:'away',type:'yellow',delta:-1})">−</button>
+              <span class="count-badge" id="ctrl-away-yellow">0</span>
+              <button class="btn-sm btn-sm-plus"  onclick="send('sanction',{team:'away',type:'yellow',delta:1})">+</button>
+            </div>
+          </div>
+          <div class="sanction-row">
+            <span class="card-chip chip-red">R</span>
+            <span class="sanction-name">Carton rouge (disqualification)</span>
+            <span class="shortcut-hint">4</span>
+            <div class="sanction-controls">
+              <button class="btn-sm btn-sm-minus" onclick="send('sanction',{team:'away',type:'red',delta:-1})">−</button>
+              <span class="count-badge" id="ctrl-away-red">0</span>
+              <button class="btn-sm btn-sm-plus"  onclick="send('sanction',{team:'away',type:'red',delta:1})">+</button>
+            </div>
+          </div>
+          <div class="sanction-row">
+            <span class="card-chip chip-2min">2'</span>
+            <span class="sanction-name">2 minutes</span>
+            <span class="shortcut-hint">5</span>
+            <div class="sanction-controls">
+              <div class="min2-slots" id="ctrl-away-2min-slots">
+                <button class="min2-slot" data-idx="0" title="Cliquer pour retirer" onclick="removeMin2Slot('away',0)"></button>
+                <button class="min2-slot" data-idx="1" title="Cliquer pour retirer" onclick="removeMin2Slot('away',1)"></button>
+                <button class="min2-slot" data-idx="2" title="Cliquer pour retirer" onclick="removeMin2Slot('away',2)"></button>
+              </div>
+              <button class="btn-sm btn-sm-plus" id="ctrl-away-2min-add" onclick="send('sanction',{team:'away',type:'min2',delta:1})">+</button>
+            </div>
+          </div>
+          <div class="sanction-row">
+            <span class="card-chip chip-blue">B</span>
+            <span class="sanction-name">Carton bleu (disqualif. + rapport)</span>
+            <div class="sanction-controls">
+              <button class="btn-sm btn-sm-minus" onclick="send('sanction',{team:'away',type:'blue',delta:-1})">−</button>
+              <span class="count-badge" id="ctrl-away-blue">0</span>
+              <button class="btn-sm btn-sm-plus"  onclick="send('sanction',{team:'away',type:'blue',delta:1})">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- JOUEURS -->
+  <div id="players-panel" class="pg-match">
+    <div class="section-title">Joueurs · buts (champ) / arrêts (gardiens)</div>
+    <div class="pl-grid">
+      <div>
+        <div class="sanction-col-title" id="pl-home-title">Domicile</div>
+        <div class="pl-add">
+          <input id="pl-home-num" type="number" placeholder="N°" style="width:60px">
+          <input id="pl-home-name" type="text" placeholder="Nom" style="flex:1" onkeydown="if(event.key==='Enter')addPlayer('home')">
+          <label><input type="checkbox" id="pl-home-gk"> G</label>
+          <button class="btn-sm btn-sm-plus" onclick="addPlayer('home')">+</button>
+        </div>
+        <div id="pl-home-list"></div>
+      </div>
+      <div>
+        <div class="sanction-col-title" id="pl-away-title">Extérieur</div>
+        <div class="pl-add">
+          <input id="pl-away-num" type="number" placeholder="N°" style="width:60px">
+          <input id="pl-away-name" type="text" placeholder="Nom" style="flex:1" onkeydown="if(event.key==='Enter')addPlayer('away')">
+          <label><input type="checkbox" id="pl-away-gk"> G</label>
+          <button class="btn-sm btn-sm-plus" onclick="addPlayer('away')">+</button>
+        </div>
+        <div id="pl-away-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIRS AU BUT (visible uniquement à la dernière période) -->
+  <div id="shootout-panel" class="pg-match">
+    <div class="section-title">Tirs au but</div>
+    <div class="so-grid">
+      <div class="so-col">
+        <div class="so-head"><span class="so-name" id="so-home-name">DOMICILE</span><span class="so-tally" id="so-home-tally">0</span></div>
+        <div class="so-pips" id="so-home-pips"></div>
+        <div class="so-btns">
+          <button class="btn-so goal" onclick="send('shootout',{team:'home',cmd:'goal'})">✓ Marqué <span class="shortcut-hint">F</span></button>
+          <button class="btn-so miss" onclick="send('shootout',{team:'home',cmd:'miss'})">✕ Raté <span class="shortcut-hint">G</span></button>
+          <button class="btn-so undo" onclick="send('shootout',{team:'home',cmd:'undo'})">↶ Annuler <span class="shortcut-hint">⇧F</span></button>
+        </div>
+      </div>
+      <div class="so-col">
+        <div class="so-head"><span class="so-name" id="so-away-name">EXTÉRIEUR</span><span class="so-tally" id="so-away-tally">0</span></div>
+        <div class="so-pips" id="so-away-pips"></div>
+        <div class="so-btns">
+          <button class="btn-so goal" onclick="send('shootout',{team:'away',cmd:'goal'})">✓ Marqué <span class="shortcut-hint">J</span></button>
+          <button class="btn-so miss" onclick="send('shootout',{team:'away',cmd:'miss'})">✕ Raté <span class="shortcut-hint">K</span></button>
+          <button class="btn-so undo" onclick="send('shootout',{team:'away',cmd:'undo'})">↶ Annuler <span class="shortcut-hint">⇧J</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="so-footer">
+      <button class="btn-so undo" onclick="resetShootoutCtrl(this)">↺ Réinitialiser les tirs</button>
+    </div>
+  </div>
+
+  <!-- ACTIONS DIVERSES -->
+  <div id="overlay-panel" class="pg-match">
+    <button class="btn-overlay" id="btn-visibility" onclick="toggleVisibilityCtrl()">👁 Masquer / afficher le score <span class="shortcut-hint">V</span></button>
+    <span class="section-title" style="margin:0 0 0 16px">Pendant un temps mort :</span>
+    <button class="btn-overlay tm-view" data-v="stats" onclick="setTmView('stats')">📊 Stats</button>
+    <button class="btn-overlay tm-view" data-v="graph" onclick="setTmView('graph')">📈 Graphique</button>
+    <button class="btn-overlay tm-view" data-v="auto"  onclick="setTmView('auto')" title="Stats pendant les 30 premières secondes, puis graphique pendant les 30 dernières">⏱ Auto</button>
+    <button class="btn-overlay tm-view" data-v="none"  onclick="setTmView('none')">Rien</button>
+    <span class="section-title" style="margin:0 0 0 16px">Afficher en direct :</span>
+    <button class="btn-overlay live-view" data-v="stats" onclick="toggleLiveView('stats')" title="Affiche / masque les stats à l'écran, même hors temps mort">📊 Stats</button>
+    <button class="btn-overlay live-view" data-v="graph" onclick="toggleLiveView('graph')" title="Affiche / masque le graphique à l'écran, même hors temps mort">📈 Graphique</button>
+  </div>
+
+  <!-- RACCOURCIS -->
+  <div id="kb-map" class="pg-match">
+    <div class="section-title">Raccourcis clavier</div>
+    <div class="kb-grid">
+      <div class="kb-row"><span class="kb-key">Espace</span><span class="kb-desc">Démarrer / pause chrono</span></div>
+      <div class="kb-row"><span class="kb-key">R</span><span class="kb-desc">Remettre le chrono à zéro</span></div>
+      <div class="kb-row"><span class="kb-key">P</span><span class="kb-desc">Période suivante (1re MT → Mi-temps → 2e MT → Fin du match → tirs au but)</span></div>
+      <div class="kb-row"><span class="kb-key">⇧P</span><span class="kb-desc">Période précédente</span></div>
+      <div class="kb-row"><span class="kb-key">Q</span><span class="kb-desc">But domicile</span></div>
+      <div class="kb-row"><span class="kb-key">⇧Q</span><span class="kb-desc">Annuler but domicile</span></div>
+      <div class="kb-row"><span class="kb-key">E</span><span class="kb-desc">But extérieur</span></div>
+      <div class="kb-row"><span class="kb-key">⇧E</span><span class="kb-desc">Annuler but extérieur</span></div>
+      <div class="kb-row"><span class="kb-key">T</span><span class="kb-desc">Temps mort domicile</span></div>
+      <div class="kb-row"><span class="kb-key">Y</span><span class="kb-desc">Temps mort extérieur</span></div>
+      <div class="kb-row"><span class="kb-key">U</span><span class="kb-desc">TRC (bascule, stoppe le chrono à l'activation)</span></div>
+      <div class="kb-row"><span class="kb-key">V</span><span class="kb-desc">Masquer / afficher l'overlay</span></div>
+      <div class="kb-row"><span class="kb-key">2</span><span class="kb-desc">Carton rouge domicile (→ 2min auto)</span></div>
+      <div class="kb-row"><span class="kb-key">3</span><span class="kb-desc">2 minutes domicile (max 3)</span></div>
+      <div class="kb-row"><span class="kb-key">4</span><span class="kb-desc">Carton rouge extérieur (→ 2min auto)</span></div>
+      <div class="kb-row"><span class="kb-key">5</span><span class="kb-desc">2 minutes extérieur (max 3)</span></div>
+      <div class="kb-row"><span class="kb-key">⇧+num</span><span class="kb-desc">Annuler une sanction</span></div>
+      <div class="kb-row"><span class="kb-key">F / G</span><span class="kb-desc">Tirs au but : domicile marqué / raté</span></div>
+      <div class="kb-row"><span class="kb-key">J / K</span><span class="kb-desc">Tirs au but : extérieur marqué / raté</span></div>
+      <div class="kb-row"><span class="kb-key">⇧F / ⇧J</span><span class="kb-desc">Annuler le dernier tir (domicile / extérieur)</span></div>
+      <div class="kb-row"><span class="kb-key">B / 7 / T / S / A</span><span class="kb-desc">Onglet Statistiques, menu d'un joueur : but / but 7m / tir raté / tir arrêté / arrêt (gardien) ; J / 2 / D / R : jaune / 2 min / rouge / bleu ; ⌫ annule, Échap ferme</span></div>
+    </div>
+  </div>
+
+  <!-- STATUT -->
+  <div id="status-bar" class="pg-match">
+    <span class="status-warn">⚠ Ouvrir <strong>handball_overlay.html</strong> dans un second onglet ou navigateur pour synchroniser via BroadcastChannel</span>
+  </div>
+
+  <!-- ONGLET STATISTIQUES -->
+  <div id="stats-panel" class="pg-stats">
+    <div class="st-bar">
+      <div class="st-sc" id="st-score">DOMICILE 0 – 0 EXTÉRIEUR</div>
+    </div>
+    <div class="st-bar">
+      <button class="btn-timeout" id="st-timeout-home" onclick="toggleTimeoutCtrl('home')">⏸ Temps mort DOM <span class="shortcut-hint">T</span></button>
+
+      <div class="chrono-digit-group">
+        <div class="chrono-digit-col">
+          <button class="btn-chrono-arrow" onclick="adjustTimeDigit('minTens',1)">▲</button>
+          <div class="chrono-digit" id="st-time-minTens">0</div>
+          <button class="btn-chrono-arrow" onclick="adjustTimeDigit('minTens',-1)">▼</button>
+        </div>
+        <div class="chrono-digit-col">
+          <button class="btn-chrono-arrow" onclick="adjustTimeDigit('minUnits',1)">▲</button>
+          <div class="chrono-digit" id="st-time-minUnits">0</div>
+          <button class="btn-chrono-arrow" onclick="adjustTimeDigit('minUnits',-1)">▼</button>
+        </div>
+        <div class="chrono-sep">:</div>
+        <div class="chrono-digit-col">
+          <button class="btn-chrono-arrow" onclick="adjustTimeDigit('secTens',1)">▲</button>
+          <div class="chrono-digit" id="st-time-secTens">0</div>
+          <button class="btn-chrono-arrow" onclick="adjustTimeDigit('secTens',-1)">▼</button>
+        </div>
+        <div class="chrono-digit-col">
+          <button class="btn-chrono-arrow" onclick="adjustTimeDigit('secUnits',1)">▲</button>
+          <div class="chrono-digit" id="st-time-secUnits">0</div>
+          <button class="btn-chrono-arrow" onclick="adjustTimeDigit('secUnits',-1)">▼</button>
+        </div>
+      </div>
+
+      <button class="btn-chrono play" id="st-chrono" onclick="toggleChronoCtrl()">▶ START</button>
+      <button class="btn-timeout" id="st-timeout-away" onclick="toggleTimeoutCtrl('away')">⏸ Temps mort EXT <span class="shortcut-hint">Y</span></button>
+    </div>
+    <div class="section-title">Cliquer sur un joueur pour lui ajouter une action</div>
+    <div class="st-grid">
+      <div>
+        <div class="sanction-col-title" id="st-home-title">Domicile</div>
+        <div id="st-home-list"></div>
+      </div>
+      <div>
+        <div class="sanction-col-title" id="st-away-title">Extérieur</div>
+        <div id="st-away-list"></div>
+      </div>
+    </div>
+    <div class="st-foot">
+      <button class="btn-so undo" onclick="undoStat()">↩ Annuler la dernière action</button>
+      <span id="st-msg"></span>
+    </div>
+  </div>
+
+</main>
+
+<!-- MENU D'ACTIONS D'UN JOUEUR -->
+<div id="stat-modal" onclick="if(event.target===this)closeStatModal()">
+  <div class="sm-sheet">
+    <div class="sm-head">
+      <div class="sm-badge" id="sm-num">0</div>
+      <div style="min-width:0">
+        <div class="sm-eyebrow">Ajouter une action à</div>
+        <div class="sm-title" id="sm-name">Joueur</div>
+        <div class="sm-eyebrow" id="sm-sub"></div>
+      </div>
+      <button class="sm-close" onclick="closeStatModal()">✕</button>
+    </div>
+    <div id="sm-list"></div>
+  </div>
+</div>
+
+<script>
+  const bc = new BroadcastChannel('handball_overlay');
+
+  // ── State miroir ──
+  const ctrl = {
+    homeScore: 0, awayScore: 0,
+    homeSanctions: {red:0,min2:0},
+    awaySanctions: {red:0,min2:0},
+    timerSeconds: 0, timerRunning: false,
+    shootout: { home: [], away: [] },
+    period: 1, periodDurationMinutes: 30, timeout: false, timeoutTeam: null, trc: false, visible: true,
+  };
+
+  const MAX_MIN2 = 3;
+  // Périodes : 1 = 1ère MT, 2 = Mi-temps, 3 = 2ème MT, 4 = Fin du match, 5 = Tirs au but
+  const PERIOD_LABELS = ['', '1ÈRE MI-TEMPS', 'MI-TEMPS', '2ÈME MI-TEMPS', 'FIN DU MATCH', 'TIRS AU BUT'];
+  const PERIOD_OFFSET = [0, 0, 1, 1, 2, 2];   // nb de mi-temps écoulées (pour le graphique)
+  const PERIOD_SHOOTOUT = 5;
+
+  let timerIv = null;
+  let ctrlTimeoutIv = null;
+
+  // ── Joueurs / stats ──
+  const roster = { home: [], away: [] };
+  let liveView = '';          // affichage en direct sur l'overlay : '' | 'stats' | 'graph'
+  let scoreLog = [];          // historique des buts : {x (s de match), h, a, team}
+  let tmView = 'stats';       // affichage pendant les temps morts : stats | graph | none
+  let nextId = 1;
+
+  // ── Onglet Statistiques ──
+  let statTarget = null;      // { tm, id } du joueur dont le menu d'actions est ouvert
+  const statLog = [];         // historique des actions : { tm, id, kind } (pour pouvoir annuler)
+  let statMsgTimer = null;
+  const SANC_KINDS = ['yellow', 'min2', 'red', 'blue'];
+
+  function send(action, payload) {
+    if (action === 'sanction' && payload.type === 'min2' && payload.delta > 0) {
+      const sc = payload.team === 'home' ? ctrl.homeSanctions : ctrl.awaySanctions;
+      if ((sc.min2 || 0) >= MAX_MIN2) return;
+    }
+    bc.postMessage({ action, payload });
+    applyLocally(action, payload);
+  }
+
+  function applyLocally(action, payload) {
+    switch(action) {
+      case 'score': {
+        const k = payload.team === 'home' ? 'homeScore' : 'awayScore';
+        const f = payload.team === 'home' ? 'h' : 'a';
+        const old = ctrl[k];
+        ctrl[k] = Math.max(0, old + payload.delta);
+        document.getElementById(`ctrl-${payload.team}-score`).textContent = ctrl[k];
+        if (ctrl[k] > old) {
+          scoreLog.push({ x: graphX(), h: ctrl.homeScore, a: ctrl.awayScore, team: payload.team });
+        } else if (ctrl[k] < old) {
+          const i = scoreLog.map(e => e.team).lastIndexOf(payload.team);
+          if (i >= 0) { scoreLog.splice(i, 1); scoreLog.slice(i).forEach(e => e[f]--); }
+        }
+        syncMatch();
+        renderStats();
+        break;
+      }
+      case 'sanction': {
+        const s = payload.team === 'home' ? ctrl.homeSanctions : ctrl.awaySanctions;
+
+        if (payload.type === 'min2') {
+          changeMin2(payload.team, payload.delta);
+        } else if (['red', 'blue', 'yellow'].includes(payload.type)) {
+          const ty = payload.type;
+          s[ty] = Math.max(0, (s[ty] || 0) + payload.delta);
+          document.getElementById(`ctrl-${payload.team}-${ty}`).textContent = s[ty];
+          // carton rouge ou bleu = disqualification = 2 min de supériorité adverse (comme sur l'overlay)
+          if (ty !== 'yellow') changeMin2(payload.team, payload.delta);
+        }
+
+        // le chrono s'arrête à chaque nouvelle sanction (sauf simple avertissement)
+        if (payload.delta > 0 && payload.type !== 'yellow' && ctrl.timerRunning) {
+          send('timer', { cmd: 'pause' });
+        }
+        break;
+      }
+      case 'timer': {
+        if (payload.cmd === 'start') {
+          startCtrlTimer();
+        } else if (payload.cmd === 'pause') {
+          ctrl.timerRunning = false; clearInterval(timerIv);
+        } else if (payload.cmd === 'reset') {
+          ctrl.timerRunning = false; clearInterval(timerIv); ctrl.timerSeconds = 0; updateTimerDisplay();
+        } else if (payload.cmd === 'set') {
+          ctrl.timerSeconds = Math.max(0, payload.seconds || 0);
+          updateTimerDisplay();
+        }
+        updateChronoToggleButton();
+        break;
+      }
+      case 'period': {
+        const dir = (payload && payload.dir === -1) ? -1 : 1;
+        const prevPeriod = ctrl.period;
+        ctrl.period = Math.min(Math.max(ctrl.period + dir, 1), PERIOD_LABELS.length - 1);
+        document.getElementById('ctrl-period').textContent = PERIOD_LABELS[ctrl.period];
+
+        document.getElementById('shootout-panel').classList.toggle('show', ctrl.period === PERIOD_SHOOTOUT);
+        if (ctrl.period === PERIOD_SHOOTOUT && prevPeriod !== PERIOD_SHOOTOUT) renderShootoutCtrl();
+        // Mi-temps, fin du match et tirs au but : le chrono est stoppé automatiquement.
+        if (prevPeriod !== ctrl.period && [2, 4, 5].includes(ctrl.period) && ctrl.timerRunning) {
+          send('timer', { cmd: 'pause' });
+        }
+        syncMatch();
+        break;
+      }
+      case 'timeout': {
+        ctrl.timeout = !ctrl.timeout;
+        ctrl.timeoutTeam = ctrl.timeout ? payload.team : null;
+        updateTimeoutButtons();
+
+        clearTimeout(ctrlTimeoutIv);
+        if (ctrl.timeout) {
+          if (ctrl.timerRunning) {
+            send('timer', { cmd: 'pause' });
+          }
+          ctrlTimeoutIv = setTimeout(() => {
+            ctrl.timeout = false;
+            ctrl.timeoutTeam = null;
+            updateTimeoutButtons();
+          }, 60000);
+        }
+        break;
+      }
+      case 'trc': {
+        ctrl.trc = !ctrl.trc;
+        document.getElementById('btn-trc').classList.toggle('active', ctrl.trc);
+        if (ctrl.trc && ctrl.timerRunning) {
+          send('timer', { cmd: 'pause' });
+        }
+        break;
+      }
+      case 'visibility': {
+        ctrl.visible = !ctrl.visible;
+        document.getElementById('btn-visibility').textContent = ctrl.visible ? '👁 MASQUER OVERLAY' : '👁 AFFICHER OVERLAY';
+        document.getElementById('btn-visibility').classList.toggle('active', !ctrl.visible);
+        break;
+      }
+      case 'shootout': {
+        if (payload.cmd === 'reset') {
+          ctrl.shootout.home = [];
+          ctrl.shootout.away = [];
+        } else {
+          const shots = ctrl.shootout[payload.team];
+          if (shots) {
+            if (payload.cmd === 'goal') shots.push(true);
+            else if (payload.cmd === 'miss') shots.push(false);
+            else if (payload.cmd === 'undo') shots.pop();
+          }
+        }
+        renderShootoutCtrl();
+        syncMatch();   // l'overlay affiche les tirs au but à partir de cet état
+        break;
+      }
+      case 'setNames': {
+        if (payload.home) {
+          document.getElementById('ctrl-home-name').textContent = payload.home.toUpperCase();
+          document.getElementById('so-home-name').textContent = payload.home.toUpperCase();
+          document.getElementById('pl-home-title').textContent = payload.home.toUpperCase();
+        }
+        if (payload.away) {
+          document.getElementById('ctrl-away-name').textContent = payload.away.toUpperCase();
+          document.getElementById('so-away-name').textContent = payload.away.toUpperCase();
+          document.getElementById('pl-away-title').textContent = payload.away.toUpperCase();
+        }
+        break;
+      }
+    }
+  }
+
+  function renderShootoutCtrl() {
+    const n = Math.max(5, ctrl.shootout.home.length, ctrl.shootout.away.length);
+    ['home', 'away'].forEach(team => {
+      const shots = ctrl.shootout[team];
+      const box = document.getElementById(`so-${team}-pips`);
+      box.innerHTML = '';
+      for (let i = 0; i < n; i++) {
+        const pip = document.createElement('div');
+        const taken = i < shots.length;
+        pip.className = 'so-pip' + (taken ? (shots[i] ? ' goal' : ' miss') : '');
+        pip.textContent = taken ? (shots[i] ? '✓' : '✕') : '';
+        box.appendChild(pip);
+      }
+      document.getElementById(`so-${team}-tally`).textContent = shots.filter(Boolean).length;
+    });
+  }
+
+  function resetShootoutCtrl(btn) {
+    confirmClick(btn, () => send('shootout', { cmd: 'reset' }), 'Cliquer pour confirmer');
+  }
+
+  // Décompte de chaque exclusion 2min (même logique que les badges de l'overlay :
+  // il avance uniquement quand le chrono tourne). À l'échéance, le carré orange disparaît tout seul.
+  const min2Timers = { home: [], away: [] };   // secondes restantes de chaque exclusion en cours
+
+  function changeMin2(team, delta) {
+    const s = team === 'home' ? ctrl.homeSanctions : ctrl.awaySanctions;
+    const before = s.min2 || 0;
+    s.min2 = Math.max(0, Math.min(MAX_MIN2, before + delta));
+    const diff = s.min2 - before;
+    for (let i = 0; i < Math.abs(diff); i++) {
+      if (diff > 0) min2Timers[team].push(120);
+      else min2Timers[team].pop();   // l'overlay retire lui aussi la plus récente
+    }
+    updateMin2Slots(team);
+  }
+
+  function tickMin2() {
+    ['home', 'away'].forEach(team => {
+      const arr = min2Timers[team];
+      if (!arr.length) return;
+      let expired = 0;
+      for (let i = arr.length - 1; i >= 0; i--) {
+        arr[i]--;
+        if (arr[i] <= 0) { arr.splice(i, 1); expired++; }
+      }
+      if (expired) {
+        const s = team === 'home' ? ctrl.homeSanctions : ctrl.awaySanctions;
+        s.min2 = Math.max(0, (s.min2 || 0) - expired);   // local uniquement : l'overlay gère ses propres badges
+        updateMin2Slots(team);
+      }
+    });
+  }
+
+  function updateMin2Slots(team) {
+    const count = (team === 'home' ? ctrl.homeSanctions : ctrl.awaySanctions).min2;
+    const slots = document.querySelectorAll(`#ctrl-${team}-2min-slots .min2-slot`);
+    slots.forEach((slot, i) => slot.classList.toggle('filled', i < count));
+
+    const addBtn = document.getElementById(`ctrl-${team}-2min-add`);
+    const maxed = count >= MAX_MIN2;
+    addBtn.disabled = maxed;
+    addBtn.classList.toggle('maxed', maxed);
+  }
+
+  function removeMin2Slot(team, idx) {
+    const count = (team === 'home' ? ctrl.homeSanctions : ctrl.awaySanctions).min2;
+    if (idx < count) {
+      send('sanction', { team, type: 'min2', delta: -1 });
+    }
+  }
+
+  function startCtrlTimer() {
+    if (ctrl.timerRunning) return;
+    ctrl.timerRunning = true;
+    timerIv = setInterval(() => {
+      ctrl.timerSeconds++;
+      updateTimerDisplay();
+      tickMin2();
+      if (ctrl.timerSeconds >= ctrl.periodDurationMinutes * 60) {
+        send('timer', { cmd: 'pause' });
+      }
+    }, 1000);
+  }
+
+  function updateTimerDisplay() {
+    const totalSeconds = Math.max(0, ctrl.timerSeconds);
+    const m = Math.floor(totalSeconds/60);
+    const s = totalSeconds % 60;
+    document.getElementById('ctrl-time-minTens').textContent  = Math.floor(m/10) % 10;
+    document.getElementById('ctrl-time-minUnits').textContent = m % 10;
+    document.getElementById('ctrl-time-secTens').textContent  = Math.floor(s/10);
+    document.getElementById('ctrl-time-secUnits').textContent = s % 10;
+    updateRemainingDisplay();
+    updateStatTime();
+  }
+
+  function adjustTimeDigit(digit, delta) {
+    const totalSeconds = Math.max(0, ctrl.timerSeconds);
+    let m = Math.floor(totalSeconds/60);
+    let s = totalSeconds % 60;
+
+    switch (digit) {
+      case 'minTens': {
+        m = Math.max(0, Math.min(99, m + delta*10));
+        break;
+      }
+      case 'minUnits': {
+        const tens = Math.floor(m/10)*10;
+        const units = ((m % 10) + delta + 10) % 10;
+        m = Math.min(99, tens + units);
+        break;
+      }
+      case 'secTens': {
+        const tens = Math.max(0, Math.min(5, Math.floor(s/10) + delta));
+        s = tens*10 + (s % 10);
+        break;
+      }
+      case 'secUnits': {
+        const units = ((s % 10) + delta + 10) % 10;
+        s = Math.floor(s/10)*10 + units;
+        break;
+      }
+    }
+
+    send('timer', { cmd: 'set', seconds: m*60 + s });
+  }
+
+  function updateRemainingDisplay() {
+    const totalSeconds = ctrl.periodDurationMinutes * 60;
+    const remaining = totalSeconds - ctrl.timerSeconds;
+    const el = document.getElementById('ctrl-remaining');
+    if (remaining >= 0) {
+      const m = Math.floor(remaining/60).toString().padStart(2,'0');
+      const s = (remaining%60).toString().padStart(2,'0');
+      el.textContent = `Restant : ${m}:${s}`;
+      el.classList.remove('overtime');
+    } else {
+      const over = Math.abs(remaining);
+      const m = Math.floor(over/60).toString().padStart(2,'0');
+      const s = (over%60).toString().padStart(2,'0');
+      el.textContent = `Dépassement : +${m}:${s}`;
+      el.classList.add('overtime');
+    }
+  }
+
+  function setPeriodDuration() {
+    const v = parseInt(document.getElementById('input-period-duration').value, 10);
+    ctrl.periodDurationMinutes = (v && v > 0) ? v : 30;
+    updateRemainingDisplay();
+    if (ctrl.timerRunning && ctrl.timerSeconds >= ctrl.periodDurationMinutes * 60) {
+      send('timer', { cmd: 'pause' });
+    }
+    syncMatch();
+  }
+
+  function nextPeriodCtrl()     { send('period',{dir:1}); }
+  function previousPeriodCtrl() { send('period',{dir:-1}); }
+
+  function toggleChronoCtrl() {
+    // Pas de chrono pendant la mi-temps ni après la fin du match.
+    if (!ctrl.timerRunning && (ctrl.period === 2 || ctrl.period === 4)) return;
+    send('timer', { cmd: ctrl.timerRunning ? 'pause' : 'start' });
+  }
+
+  function updateChronoToggleButton() {
+    const btn = document.getElementById('btn-chrono-toggle');
+    if (ctrl.timerRunning) {
+      btn.textContent = '⏸ STOP';
+      btn.classList.remove('play');
+      btn.classList.add('stop');
+    } else {
+      btn.textContent = '▶ START';
+      btn.classList.remove('stop');
+      btn.classList.add('play');
+    }
+    const b2 = document.getElementById('st-chrono');
+    if (b2) { b2.textContent = btn.textContent; b2.className = btn.className; }
+  }
+
+  // Allume le bouton « temps mort » de l'équipe concernée, dans l'onglet Match comme dans l'onglet Statistiques
+  function updateTimeoutButtons() {
+    ['home', 'away'].forEach(t => {
+      const on = ctrl.timeout && ctrl.timeoutTeam === t;
+      ['btn-timeout-' + t, 'st-timeout-' + t].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', on);
+      });
+    });
+  }
+
+  function toggleTimeoutCtrl(team) {
+    if (ctrl.timeout && ctrl.timeoutTeam !== team) {
+      send('timeout', { team: ctrl.timeoutTeam });
+    }
+    send('timeout', { team });
+  }
+  function toggleTrcCtrl()        { send('trc',{}); }
+  function toggleVisibilityCtrl() { send('visibility',{}); }
+
+  function applyNames() {
+    const home = document.getElementById('input-home').value.trim() || 'DOMICILE';
+    const away = document.getElementById('input-away').value.trim() || 'EXTÉRIEUR';
+    send('setNames', { home, away });
+    renderStats();
+    document.getElementById('status-bar').innerHTML = `<span class="status-ok">✓ Noms appliqués — ${home} vs ${away}</span>`;
+  }
+
+  // ── JOUEURS / STATS ──
+
+  // Temps de match cumulé (secondes) pour le graphique : si le chrono est remis à zéro
+  // en 2e mi-temps, on ajoute la durée de la mi-temps précédente.
+  function graphX() {
+    const d = ctrl.periodDurationMinutes * 60, o = PERIOD_OFFSET[ctrl.period] * d;
+    return ctrl.timerSeconds >= o ? ctrl.timerSeconds : ctrl.timerSeconds + o;
+  }
+
+  // Envoie l'état complet (joueurs, tirs ratés, historique) à l'overlay.
+  function syncMatch() {
+    const map = t => roster[t].map(({num,name,gk,goals,saves,misses}) => ({num,name,gk,goals,saves,misses}));
+    bc.postMessage({ action: 'matchData', payload: {
+      players: { home: map('home'), away: map('away') },
+      log: scoreLog, shootout: ctrl.shootout, view: tmView, live: liveView, now: graphX(), dur: ctrl.periodDurationMinutes
+    }});
+  }
+
+  // Seuls n°/nom/poste sont mémorisés ; les compteurs repartent à 0 au rechargement (comme le score).
+  function persist() {
+    try {
+      const slim = t => roster[t].map(({id,num,name,gk}) => ({id,num,name,gk}));
+      localStorage.setItem('mhbtv_roster', JSON.stringify({ home: slim('home'), away: slim('away'), nextId }));
+    } catch (e) {}
+  }
+  function restore() {
+    try {
+      const d = JSON.parse(localStorage.getItem('mhbtv_roster') || 'null');
+      if (!d) return;
+      ['home','away'].forEach(t => roster[t] = (d[t] || []).map(p => ({ ...p, goals: 0, saves: 0, misses: 0, m7: 0, stopped: 0 })));
+      nextId = d.nextId || 1;
+    } catch (e) {}
+  }
+
+  function addPlayer(tm) {
+    const n  = document.getElementById(`pl-${tm}-num`);
+    const nm = document.getElementById(`pl-${tm}-name`);
+    const gk = document.getElementById(`pl-${tm}-gk`);
+    if (n.value === '' && !nm.value.trim()) return;
+    roster[tm].push({ id: nextId++, num: parseInt(n.value, 10) || 0, name: nm.value.trim().toUpperCase(), gk: gk.checked, goals: 0, saves: 0, misses: 0, m7: 0, stopped: 0 });
+    n.value = ''; nm.value = ''; gk.checked = false; n.focus();
+    persist(); renderRoster(); syncMatch();
+  }
+
+  function removePlayer(tm, id) {
+    roster[tm] = roster[tm].filter(p => p.id !== id);
+    for (let i = statLog.length - 1; i >= 0; i--) if (statLog[i].tm === tm && statLog[i].id === id) statLog.splice(i, 1);
+    persist(); renderRoster(); syncMatch();
+  }
+
+  // Confirmation par 2e clic (le bouton devient rouge 3 s) : fonctionne même si confirm() est bloqué.
+  function confirmClick(btn, doIt, armedText) {
+    if (btn.classList.contains('armed')) { doIt(); return; }
+    const old = btn.innerHTML;
+    btn.classList.add('armed');
+    btn.textContent = armedText;
+    setTimeout(() => { btn.classList.remove('armed'); btn.innerHTML = old; }, 3000);
+  }
+
+  // kind : goal | goal7 (but sur 7m) | miss (tir raté) | stopped (tir arrêté par le gardien adverse) | save (arrêt du gardien)
+  function playerAction(tm, id, d, kind) {
+    const p = roster[tm].find(x => x.id === id);
+    if (!p) return;
+    if (SANC_KINDS.includes(kind)) {
+      if (sanctionAction(tm, p, d, kind) === false) return;
+      if (d > 0) statLog.push({ tm, id, kind });
+      else {
+        for (let i = statLog.length - 1; i >= 0; i--) {
+          if (statLog[i].tm === tm && statLog[i].id === id && statLog[i].kind === kind) { statLog.splice(i, 1); break; }
+        }
+      }
+      renderRoster();
+      return;
+    }
+    if (kind === 'goal' && d < 0 && (p.m7 || 0) >= (p.goals || 0)) kind = 'goal7';   // il ne reste que des buts sur 7m
+    const keys = { goal: ['goals'], goal7: ['goals', 'm7'], miss: ['misses'], save: ['saves'], stopped: ['stopped'] }[kind];
+    if (!keys) return;
+    if (d < 0 && keys.some(k => !p[k])) return;
+    keys.forEach(k => { p[k] = (p[k] || 0) + d; });
+
+    // Tir arrêté : l'arrêt est aussi crédité au gardien adverse (déjà pris en compte dans les stats de l'overlay)
+    if (kind === 'stopped') {
+      const opp = tm === 'home' ? 'away' : 'home';
+      const gk = roster[opp].find(x => x.gk);
+      if (gk) gk.saves = Math.max(0, (gk.saves || 0) + d);
+      else if (d > 0) statMsg("Aucun gardien chez l'adversaire : l'arrêt n'est attribué à personne (cocher G à l'ajout d'un joueur).", true);
+    }
+
+    if (d > 0) statLog.push({ tm, id, kind });
+    else {
+      for (let i = statLog.length - 1; i >= 0; i--) {
+        if (statLog[i].tm === tm && statLog[i].id === id && statLog[i].kind === kind) { statLog.splice(i, 1); break; }
+      }
+    }
+
+    if (kind === 'goal' || kind === 'goal7') send('score', { team: tm, delta: d });   // but joueur = +1 au score et à l'historique
+    else syncMatch();
+    renderRoster();
+  }
+
+  function mkEl(tag, cls, txt) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt !== undefined) e.textContent = txt;
+    return e;
+  }
+  function mkBtn(txt, cls, fn, title) {
+    const b = mkEl('button', 'btn-sm ' + cls, txt);
+    if (title) b.title = title;
+    b.onclick = fn;
+    return b;
+  }
+
+  // Une ligne par joueur : buts + tirs ratés (joueur de champ) ou arrêts (gardien)
+  function renderRoster() {
+    ['home', 'away'].forEach(tm => {
+      const box = document.getElementById(`pl-${tm}-list`);
+      box.innerHTML = '';
+      roster[tm].slice().sort((a, b) => a.num - b.num).forEach(p => {
+        const r = mkEl('div', 'pl-row');
+        const group = (label, kind, val) => {
+          const g = mkEl('div', 'pl-grp');
+          g.append(mkEl('span', 'pl-lbl', label),
+                   mkBtn('−', 'btn-sm-minus', () => playerAction(tm, p.id, -1, kind)),
+                   mkEl('span', 'pl-cnt', val || 0),
+                   mkBtn('+', 'btn-sm-plus', () => playerAction(tm, p.id, 1, kind)));
+          return g;
+        };
+        r.append(mkEl('span', 'pl-num', p.num), mkEl('span', 'pl-name', p.name));
+        if (p.gk) {
+          r.append(mkEl('span', 'pl-gk', 'GB'), group('Arrêt', 'save', p.saves));
+        } else {
+          r.append(group('But', 'goal', p.goals), group('Raté', 'miss', p.misses));
+        }
+        const del = mkBtn('✕', 'btn-sm-minus', () => confirmClick(del, () => removePlayer(tm, p.id), '?'),
+                          'Supprimer le joueur (cliquer deux fois)');
+        r.append(del);
+        box.appendChild(r);
+      });
+    });
+    renderStats();
+  }
+
+  function setTmView(v) {
+    tmView = v;
+    document.querySelectorAll('.tm-view').forEach(b => b.classList.toggle('active', b.dataset.v === v));
+    syncMatch();
+  }
+
+  // Affiche / masque les stats ou le graphique à l'écran, même en dehors des temps morts.
+  // Cliquer sur le bouton déjà actif masque le panneau ; cliquer sur l'autre bascule dessus.
+  function toggleLiveView(v) {
+    liveView = (liveView === v) ? '' : v;
+    document.querySelectorAll('.live-view').forEach(b => b.classList.toggle('active', b.dataset.v === liveView));
+    syncMatch();
+  }
+
+
+  // ── ONGLET STATISTIQUES ──
+  function showTab(t) {
+    const m = document.querySelector('main');
+    m.classList.toggle('tab-match', t === 'match');
+    m.classList.toggle('tab-stats', t === 'stats');
+    document.getElementById('tab-b-match').classList.toggle('on', t === 'match');
+    document.getElementById('tab-b-stats').classList.toggle('on', t === 'stats');
+    if (t === 'stats') renderStats();
+  }
+
+  function statMsg(text, warn) {
+    const el = document.getElementById('st-msg');
+    if (!el) return;
+    el.textContent = text;
+    el.style.color = warn ? 'var(--yellow)' : '#5cb85c';
+    clearTimeout(statMsgTimer);
+    statMsgTimer = setTimeout(() => { el.textContent = ''; }, 5000);
+  }
+
+  // ── SANCTIONS INDIVIDUELLES ──
+  // yellow : avertissement (1 max par joueur) · min2 : exclusion 2 min (la 3e = disqualification)
+  // red : carton rouge · blue : carton bleu (disqualification avec rapport). Renvoie false si rien n'a été fait.
+  function sanctionAction(tm, p, d, kind) {
+    const nm = p.name || ('n°' + p.num);
+    const teamMin2 = (tm === 'home' ? ctrl.homeSanctions : ctrl.awaySanctions).min2 || 0;
+    if (d > 0) {
+      if (p.rc || p.bc) { statMsg(nm + ' est déjà disqualifié.', true); return false; }
+      if (kind === 'yellow') {
+        if (p.yc) { statMsg(nm + ' a déjà un avertissement.', true); return false; }
+        p.yc = 1; send('sanction', { team: tm, type: 'yellow', delta: 1 });
+      } else if (kind === 'min2') {
+        if (teamMin2 >= MAX_MIN2) { statMsg('Déjà ' + MAX_MIN2 + ' exclusions en cours pour cette équipe.', true); return false; }
+        if ((p.ex || 0) >= 2) {   // 3e exclusion = disqualification (et une seule pénalité de 2 min)
+          p.ex = 3; p.rc = 1; p.rcAuto = true;
+          send('sanction', { team: tm, type: 'red', delta: 1 });
+          statMsg('3e exclusion : ' + nm + ' est disqualifié.', true);
+        } else {
+          p.ex = (p.ex || 0) + 1;
+          send('sanction', { team: tm, type: 'min2', delta: 1 });
+        }
+      } else if (kind === 'red') {
+        p.rc = 1; send('sanction', { team: tm, type: 'red', delta: 1 });
+      } else if (kind === 'blue') {
+        p.bc = 1; send('sanction', { team: tm, type: 'blue', delta: 1 });
+      }
+      return true;
+    }
+    // annulation
+    if (kind === 'yellow') {
+      if (!p.yc) return false;
+      p.yc = 0; send('sanction', { team: tm, type: 'yellow', delta: -1 });
+    } else if (kind === 'min2') {
+      if (!p.ex) return false;
+      if (p.rcAuto) { p.ex = 2; p.rc = 0; p.rcAuto = false; send('sanction', { team: tm, type: 'red', delta: -1 }); }
+      else { p.ex--; send('sanction', { team: tm, type: 'min2', delta: -1 }); }
+    } else if (kind === 'red') {
+      if (!p.rc || p.rcAuto) return false;
+      p.rc = 0; send('sanction', { team: tm, type: 'red', delta: -1 });
+    } else if (kind === 'blue') {
+      if (!p.bc) return false;
+      p.bc = 0; send('sanction', { team: tm, type: 'blue', delta: -1 });
+    }
+    return true;
+  }
+
+  // Met à jour les 4 chiffres du chrono de l'onglet Statistiques
+  function updateStatTime() {
+    const t = Math.max(0, ctrl.timerSeconds);
+    const m = Math.floor(t / 60), s = t % 60;
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set('st-time-minTens',  Math.floor(m / 10) % 10);
+    set('st-time-minUnits', m % 10);
+    set('st-time-secTens',  Math.floor(s / 10));
+    set('st-time-secUnits', s % 10);
+  }
+
+  function renderStats() {
+    const hn = document.getElementById('ctrl-home-name').textContent;
+    const an = document.getElementById('ctrl-away-name').textContent;
+    document.getElementById('st-home-title').textContent = hn;
+    document.getElementById('st-away-title').textContent = an;
+    document.getElementById('st-score').textContent = `${hn} ${ctrl.homeScore} – ${ctrl.awayScore} ${an}`;
+    updateStatTime();
+    ['home', 'away'].forEach(tm => {
+      const box = document.getElementById(`st-${tm}-list`);
+      box.innerHTML = '';
+      if (!roster[tm].length) {
+        box.append(mkEl('div', 'st-empty', "Aucun joueur : ajoutez-les dans l'onglet Match."));
+        return;
+      }
+      roster[tm].slice().sort((a, b) => a.num - b.num).forEach(p => {
+        const c = mkEl('div', 'st-card' + (p.gk ? ' gk' : '') + ((p.rc || p.bc) ? ' out' : ''));
+        c.onclick = () => openStatModal(tm, p.id);
+        const top = mkEl('div', 'st-top');
+        top.append(mkEl('span', 'st-num', p.num), mkEl('span', 'st-name', p.name || '—'));
+        if (p.gk) top.append(mkEl('span', 'pl-gk', 'GB'));
+        const line = mkEl('div', 'st-line');
+        const stat = (label, v) => { const sp = mkEl('span', '', label); sp.append(mkEl('b', '', v)); return sp; };
+        if (p.gk) {
+          line.append(stat('🧤', p.saves || 0));
+          if (p.goals) line.append(stat('⚽', p.goals));
+        } else {
+          line.append(stat('⚽', p.goals || 0));
+          if (p.m7) line.append(stat('7m', p.m7));
+          line.append(stat('🎯', (p.goals || 0) + (p.misses || 0) + (p.stopped || 0)));
+        }
+        const san = mkEl('div', 'st-san');
+        if (p.yc) san.append(mkEl('span', 'sc-card y'));
+        if (p.ex) san.append(mkEl('span', 'sc-card o', "2' ×" + p.ex));
+        if (p.rc) san.append(mkEl('span', 'sc-card r'));
+        if (p.bc) san.append(mkEl('span', 'sc-card b'));
+        c.append(top, line, san);
+        box.append(c);
+      });
+    });
+  }
+
+  const STAT_MENU_FIELD = [['⚽', 'But', 'B', 'goal'], ['7️⃣', 'But sur 7m', '7', 'goal7'], ['🎯', 'Tir raté', 'T', 'miss'], ['🧤', 'Tir arrêté par le gardien', 'S', 'stopped']];
+  const STAT_MENU_GK    = [['🧤', 'Arrêt', 'A', 'save'], ['⚽', 'But marqué', 'B', 'goal'], ['🎯', 'Tir raté', 'T', 'miss']];
+
+  function statPlayer() { return statTarget ? roster[statTarget.tm].find(x => x.id === statTarget.id) : null; }
+
+  function openStatModal(tm, id) {
+    statTarget = { tm, id };
+    const p = statPlayer();
+    if (!p) { statTarget = null; return; }
+    const badge = document.getElementById('sm-num');
+    badge.textContent = p.num;
+    badge.className = 'sm-badge' + (p.gk ? ' gk' : '');
+    document.getElementById('sm-name').textContent = p.name || '—';
+    document.getElementById('sm-sub').textContent = (p.gk ? 'Gardien' : 'Joueur') + ' · ' + document.getElementById('ctrl-' + tm + '-name').textContent;
+    const list = document.getElementById('sm-list');
+    list.innerHTML = '';
+    const item = (icon, label, key, fn, on) => {
+      const d = mkEl('div', 'sm-item');
+      d.onclick = fn;
+      d.append(mkEl('span', '', icon), mkEl('span', '', (on ? '✓ ' : '') + label), mkEl('span', 'shortcut-hint sm-key', key));
+      list.append(d);
+    };
+    (p.gk ? STAT_MENU_GK : STAT_MENU_FIELD).forEach(it => item(it[0], it[1], it[2], () => statAct(it[3])));
+    list.append(mkEl('div', 'sm-sep'));
+    item('🟨', 'Avertissement (carton jaune)', 'J', () => statAct('yellow'), !!p.yc);
+    item('⏱️', 'Exclusion 2 minutes' + (p.ex ? ' (' + p.ex + '/3)' : ''), '2', () => statAct('min2'));
+    item('🟥', 'Carton rouge (disqualification)', 'D', () => statAct('red'), !!p.rc);
+    item('🟦', 'Carton bleu (disqualif. + rapport)', 'R', () => statAct('blue'), !!p.bc);
+    list.append(mkEl('div', 'sm-sep'));
+    item('↩️', 'Annuler la dernière action du joueur', '⌫', () => statAct('undo'));
+    item('✕', 'Fermer', 'Échap', closeStatModal);
+    document.getElementById('stat-modal').classList.add('open');
+  }
+
+  function closeStatModal() {
+    statTarget = null;
+    document.getElementById('stat-modal').classList.remove('open');
+  }
+
+  function statAct(action) {
+    if (!statTarget) return;
+    const { tm, id } = statTarget;
+    if (action === 'undo') {
+      for (let i = statLog.length - 1; i >= 0; i--) {
+        if (statLog[i].tm === tm && statLog[i].id === id) { playerAction(tm, id, -1, statLog[i].kind); closeStatModal(); return; }
+      }
+      statMsg('Rien à annuler pour ce joueur.', true);
+      closeStatModal();
+      return;
+    }
+    playerAction(tm, id, 1, action);
+    closeStatModal();
+  }
+
+  function undoStat() {
+    const e = statLog[statLog.length - 1];
+    if (!e) { statMsg('Rien à annuler.', true); return; }
+    const p = roster[e.tm].find(x => x.id === e.id);
+    playerAction(e.tm, e.id, -1, e.kind);
+    statMsg('Annulé : ' + (p ? (p.name || p.num) : ''), false);
+  }
+
+  // Raccourcis du menu d'un joueur (prioritaires tant qu'il est ouvert)
+  document.addEventListener('keydown', (e) => {
+    if (!statTarget) return;
+    const p = statPlayer();
+    if (!p) return;
+    const k = e.key.toLowerCase();
+    if (e.key === 'Escape') { closeStatModal(); return; }
+    if (e.key === 'Backspace') { e.preventDefault(); statAct('undo'); return; }
+    if (k === 'b') { e.preventDefault(); statAct('goal'); }
+    else if ((k === '7' || k === 'è') && !p.gk) { e.preventDefault(); statAct('goal7'); }   // « è » = touche 7 sans Maj sur AZERTY
+    else if (k === 't') { e.preventDefault(); statAct('miss'); }
+    else if (k === 's' && !p.gk) { e.preventDefault(); statAct('stopped'); }
+    else if (k === 'a' && p.gk) { e.preventDefault(); statAct('save'); }
+    else if (k === 'j') { e.preventDefault(); statAct('yellow'); }
+    else if (k === '2' || k === 'é') { e.preventDefault(); statAct('min2'); }   // « é » = touche 2 sans Maj sur AZERTY
+    else if (k === 'd') { e.preventDefault(); statAct('red'); }
+    else if (k === 'r') { e.preventDefault(); statAct('blue'); }
+  });
+
+  // Keyboard
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || statTarget) return;
+    const shift = e.shiftKey;
+    switch(e.key) {
+      case ' ': e.preventDefault(); toggleChronoCtrl(); break;
+      case 'r': case 'R': send('timer',{cmd:'reset'}); break;
+      case 'p': case 'P': shift ? previousPeriodCtrl() : nextPeriodCtrl(); break;
+      case 'q': case 'Q': send('score',{team:'home',delta:shift?-1:1}); break;
+      case 'e': case 'E': send('score',{team:'away',delta:shift?-1:1}); break;
+      case 'u': case 'U': toggleTrcCtrl(); break;
+      case 'v': case 'V': toggleVisibilityCtrl(); break;
+      case 'f': case 'F': if (ctrl.period === PERIOD_SHOOTOUT) send('shootout',{team:'home',cmd:shift?'undo':'goal'}); break;
+      case 'g': case 'G': if (ctrl.period === PERIOD_SHOOTOUT) send('shootout',{team:'home',cmd:shift?'undo':'miss'}); break;
+      case 'j': case 'J': if (ctrl.period === PERIOD_SHOOTOUT) send('shootout',{team:'away',cmd:shift?'undo':'goal'}); break;
+      case 'k': case 'K': if (ctrl.period === PERIOD_SHOOTOUT) send('shootout',{team:'away',cmd:shift?'undo':'miss'}); break;
+      case 't': case 'T': toggleTimeoutCtrl('home'); break;
+      case 'y': case 'Y': toggleTimeoutCtrl('away'); break;
+      case '2': send('sanction',{team:'home',type:'red',   delta:shift?-1:1}); break;
+      case '3': send('sanction',{team:'home',type:'min2',  delta:shift?-1:1}); break;
+      case '4': send('sanction',{team:'away',type:'red',   delta:shift?-1:1}); break;
+      case '5': send('sanction',{team:'away',type:'min2',  delta:shift?-1:1}); break;
+    }
+  });
+
+  // Initialisation
+  updateMin2Slots('home');
+  updateMin2Slots('away');
+  updateChronoToggleButton();
+  restore();
+  renderRoster();
+  setTmView('stats');
+  setInterval(syncMatch, 3000);   // resynchronise l'overlay s'il est rechargé en cours de match
+</script>
+</body>
+</html>
