@@ -26,7 +26,7 @@
     /* ── SCOREBOARD ── */
     #scoreboard {
       position: absolute;
-      bottom: 220px;   /* remonté pour laisser la place aux buteurs sous le bandeau */
+      bottom: 48px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
@@ -382,13 +382,13 @@
       text-transform: uppercase;
     }
 
-    /* ── BUTEURS / ARRÊTS sous le nom des équipes (affichés 3 s après chaque but / arrêt) ── */
+    /* ── BUTEURS / ARRÊTS au-dessus du nom des équipes (affichés 3 s après chaque but / arrêt) ── */
     .scorers {
       position: absolute;
-      top: 100%;
-      margin-top: 8px;
+      bottom: 100%;
+      margin-bottom: 8px;
       display: flex;
-      flex-direction: column;
+      flex-direction: column-reverse;   /* le plus récent / le meilleur reste collé à la barre */
       gap: 3px;
     }
     #team-home .scorers { right: 0; align-items: flex-end; }
@@ -425,34 +425,39 @@
     }
     @keyframes scIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 
-    /* ── STATS / GRAPHIQUE pendant les temps morts (sous la barre de score) ── */
+    /* ── STATS / GRAPHIQUE : mêmes couleurs et même largeur que la barre de score ── */
     #tm-panel {
       position: absolute;
-      top: 692px;   /* juste sous la barre de score (remontée à bottom: 400px) */
+      bottom: 48px;   /* à la place habituelle de la barre, qui monte juste au-dessus */
       left: 50%;
       transform: translateX(-50%);
-      width: 960px;
-      background: rgba(10, 10, 10, .94);
-      border-top: 4px solid #C8181E;
-      padding: 18px 28px 22px;
+      width: 960px;   /* ajustée en JS sur la largeur de la barre */
+      background: rgba(43, 87, 155, 0.96);
       opacity: 0;
       pointer-events: none;
       transition: opacity .3s ease;
       filter: drop-shadow(0 4px 24px rgba(0, 0, 0, .7));
     }
     #tm-panel.show { opacity: 1; }
-    #tm-title { font-size: 26px; font-weight: 800; color: #C8181E; letter-spacing: .1em; margin-bottom: 14px; }
-    .st-row { display: flex; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(255, 255, 255, .1); color: #fff; font-size: 32px; font-weight: 800; }
+    #tm-title {
+      background: rgb(49, 120, 240);
+      color: #fff;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      padding: 10px 28px;
+    }
+    #tm-body { padding: 10px 28px 16px; }
+    .st-row { display: flex; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(255, 255, 255, .2); color: #fff; font-size: 32px; font-weight: 800; }
     .st-row span { flex: 1; text-align: center; }
-    .st-row em { flex: 1.2; text-align: center; font-style: normal; font-size: 20px; font-weight: 600; color: rgba(255, 255, 255, .6); letter-spacing: .1em; }
-    .st-head span { font-size: 28px; color: #F5C400; }
+    .st-row em { flex: 1.2; text-align: center; font-style: normal; font-size: 20px; font-weight: 600; color: rgba(255, 255, 255, .75); letter-spacing: .1em; }
+    .st-head span { font-size: 28px; color: #fff; }
+    .st-head span:last-child { color: #F5C400; }
     .legend { display: flex; gap: 28px; margin-bottom: 6px; color: #fff; font-size: 22px; font-weight: 700; }
     .legend i { display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: -2px; }
 
-    /* Pendant un temps mort avec stats/graphique : la barre remonte pour laisser la place dessous */
-    body.tm-on #scoreboard { bottom: 400px; }
-    /* les buteurs passent au-dessus de la barre pendant que le panneau est affiché */
-    body.tm-on .scorers { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 8px; }
+    /* Pendant l'affichage du panneau : la barre monte juste au-dessus (hauteur mesurée en JS dans --tm-h) */
+    body.tm-on #scoreboard { bottom: calc(48px + var(--tm-h, 340px) + 14px); }
 
   </style>
 </head>
@@ -799,7 +804,7 @@ function trackChanges(n) {
   seeded = true;
 }
 
-// Buteurs (joueurs de champ) et arrêts (gardiens) sous le nom de chaque équipe
+// Buteurs (joueurs de champ) et arrêts (gardiens) au-dessus du nom de chaque équipe
 function renderScorers() {
   ['home', 'away'].forEach(t => {
     const box = document.getElementById(t + '-scorers');
@@ -849,12 +854,12 @@ function graphSVG() {
   let g = '';
   const step = Math.ceil(ymax / 5);
   for (let y = 0; y <= ymax; y += step)
-    g += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" stroke="#333"/><text x="${L - 8}" y="${Y(y) + 5}" fill="#999" font-size="14" text-anchor="end">${y}</text>`;
-  g += `<line x1="${X(d)}" x2="${X(d)}" y1="${T}" y2="${H - B}" stroke="#666" stroke-dasharray="6 6"/>`;
+    g += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" stroke="rgba(255,255,255,.2)"/><text x="${L - 8}" y="${Y(y) + 5}" fill="rgba(255,255,255,.75)" font-size="14" text-anchor="end">${y}</text>`;
+  g += `<line x1="${X(d)}" x2="${X(d)}" y1="${T}" y2="${H - B}" stroke="rgba(255,255,255,.5)" stroke-dasharray="6 6"/>`;
   for (let m = 0; m * 60 <= xmax; m += 10)
-    g += `<text x="${X(m * 60)}" y="${H - 8}" fill="#999" font-size="14" text-anchor="middle">${m}'</text>`;
-  g += `<path d="${line('h')}" fill="none" stroke="#FF4B50" stroke-width="4"/><path d="${line('a')}" fill="none" stroke="#F5C400" stroke-width="4"/>`;
-  return `<div class="legend"><span><i style="background:#FF4B50"></i>${esc(tname('home'))}</span><span><i style="background:#F5C400"></i>${esc(tname('away'))}</span></div>
+    g += `<text x="${X(m * 60)}" y="${H - 8}" fill="rgba(255,255,255,.75)" font-size="14" text-anchor="middle">${m}'</text>`;
+  g += `<path d="${line('h')}" fill="none" stroke="#FFFFFF" stroke-width="4"/><path d="${line('a')}" fill="none" stroke="#F5C400" stroke-width="4"/>`;
+  return `<div class="legend"><span><i style="background:#FFFFFF"></i>${esc(tname('home'))}</span><span><i style="background:#F5C400"></i>${esc(tname('away'))}</span></div>
           <svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;
 }
 
@@ -863,6 +868,17 @@ function graphSVG() {
 let tmShown = false, tmLastView = '';
 function tmEffectiveView() {
   return md.view === 'auto' ? (timeoutSeconds > 30 ? 'stats' : 'graph') : md.view;
+}
+// Ajuste le panneau à la largeur de la barre, le réduit si besoin pour qu'il tienne en entier à l'écran,
+// et indique sa hauteur à la barre (variable CSS --tm-h) pour qu'elle se place juste au-dessus.
+function fitTm() {
+  const p = document.getElementById('tm-panel'), sb = document.getElementById('scoreboard');
+  p.style.width = sb.offsetWidth + 'px';
+  p.style.zoom = 1;
+  const avail = 1080 - 48 - sb.offsetHeight - 14 - 24;
+  const h = p.offsetHeight;
+  if (h > avail) p.style.zoom = avail / h;
+  document.documentElement.style.setProperty('--tm-h', Math.ceil(Math.min(h, avail)) + 'px');
 }
 function renderTm(force) {
   // Affichage en direct (bouton du panneau de contrôle) prioritaire ; sinon, choix fait pour le temps mort.
@@ -874,6 +890,7 @@ function renderTm(force) {
     document.getElementById('tm-title').textContent = v === 'graph' ? 'ÉVOLUTION DU SCORE' : 'STATISTIQUES DU MATCH';
     document.getElementById('tm-body').innerHTML = v === 'graph' ? graphSVG() : statsHTML();
   }
+  if (show) fitTm();
   tmShown = show;
   tmLastView = v;
 }
@@ -934,6 +951,7 @@ bc.onmessage = (e) => {
     case 'trc':        toggleTrc(); break;
     case 'shootout':   shootoutAction(payload.team, payload.cmd); break;
     case 'visibility': toggleScoreboard(); break;
+    case 'newMatch':   location.reload(); break;   // « Nouveau match » du panneau de contrôle : tout repart à zéro
     case 'matchData':  md = payload; trackChanges(payload); renderScorers(); renderTm(true); break;
     case 'setNames':
       if(payload.home) document.getElementById('home-name').textContent = payload.home.toUpperCase();
