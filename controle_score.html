@@ -775,6 +775,7 @@
   .st-name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .st-line { display: flex; gap: 14px; margin-top: 4px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
   .st-line b { color: var(--text); margin-left: 4px; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; }
+  .st-timeout { width: 100%; margin-bottom: 8px; }
   .st-empty { font-size: 12px; color: var(--muted); padding: 6px 0; }
   .st-foot { margin-top: 10px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   #st-msg { font-size: 12px; font-weight: 600; }
@@ -1120,8 +1121,6 @@
       <div class="st-sc" id="st-score">DOMICILE 0 – 0 EXTÉRIEUR</div>
     </div>
     <div class="st-bar">
-      <button class="btn-timeout" id="st-timeout-home" onclick="toggleTimeoutCtrl('home')">⏸ Temps mort DOM <span class="shortcut-hint">T</span></button>
-
       <div class="chrono-digit-group">
         <div class="chrono-digit-col">
           <button class="btn-chrono-arrow" onclick="adjustTimeDigit('minTens',1)">▲</button>
@@ -1147,16 +1146,17 @@
       </div>
 
       <button class="btn-chrono play" id="st-chrono" onclick="toggleChronoCtrl()">▶ START</button>
-      <button class="btn-timeout" id="st-timeout-away" onclick="toggleTimeoutCtrl('away')">⏸ Temps mort EXT <span class="shortcut-hint">Y</span></button>
     </div>
     <div class="section-title">Cliquer sur un joueur pour lui ajouter une action</div>
     <div class="st-grid">
       <div>
         <div class="sanction-col-title" id="st-home-title">Domicile</div>
+        <button class="btn-timeout st-timeout" id="st-timeout-home" onclick="toggleTimeoutCtrl('home')">⏸ Temps mort <span class="shortcut-hint">T</span></button>
         <div id="st-home-list"></div>
       </div>
       <div>
         <div class="sanction-col-title" id="st-away-title">Extérieur</div>
+        <button class="btn-timeout st-timeout" id="st-timeout-away" onclick="toggleTimeoutCtrl('away')">⏸ Temps mort <span class="shortcut-hint">Y</span></button>
         <div id="st-away-list"></div>
       </div>
     </div>
