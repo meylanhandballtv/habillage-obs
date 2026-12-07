@@ -204,6 +204,7 @@
       letter-spacing: 0.12em;
       text-transform: uppercase;
       margin-top: 3px;
+      text-align: center;
     }
 
     /* Mi-temps / fin du match : le temps n'est plus affiché, seul le libellé reste */
@@ -213,8 +214,11 @@
       font-weight: 800;
       color: #fff;
       margin-top: 0;
-      align-items: center;
-      justify-content: center;
+      line-height: 1;
+      text-align: center;
+      white-space: nowrap;
+      letter-spacing: 0.08em;
+      padding-left: 0.08em;   /* compense l'espace laissé après la dernière lettre pour un centrage exact */
     }
 
     /* TRC badge — bascule visuelle simple, sans décompte */
@@ -444,22 +448,22 @@
     #tm-title {
       background: rgb(49, 120, 240);
       color: #fff;
-      font-size: 26px;
+      font-size: 18px;
       font-weight: 800;
       letter-spacing: .1em;
-      padding: 10px 28px;
+      padding: 6px 24px;
     }
-    #tm-body { padding: 10px 28px 16px; }
-    .st-row { display: flex; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(255, 255, 255, .2); color: #fff; font-size: 32px; font-weight: 800; }
+    #tm-body { padding: 8px 24px 10px; }
+    .st-row { display: flex; align-items: center; padding: 2px 0; border-bottom: 1px solid rgba(255, 255, 255, .2); color: #fff; font-size: 17px; font-weight: 800; line-height: 1.15; }
     .st-row span { flex: 1; text-align: center; }
-    .st-row em { flex: 1.2; text-align: center; font-style: normal; font-size: 20px; font-weight: 600; color: rgba(255, 255, 255, .75); letter-spacing: .1em; }
-    .st-head span { font-size: 28px; color: #fff; }
+    .st-row em { flex: 1.2; text-align: center; font-style: normal; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .75); letter-spacing: .1em; }
+    .st-head span { font-size: 17px; color: #fff; }
     .st-head span:last-child { color: #F5C400; }
-    .legend { display: flex; gap: 28px; margin-bottom: 6px; color: #fff; font-size: 22px; font-weight: 700; }
-    .legend i { display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: -2px; }
+    .legend { display: flex; gap: 24px; margin-bottom: 2px; color: #fff; font-size: 16px; font-weight: 700; line-height: 1.2; }
+    .legend i { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; }
 
     /* Pendant l'affichage du panneau : la barre monte juste au-dessus (hauteur mesurée en JS dans --tm-h) */
-    body.tm-on #scoreboard { bottom: calc(48px + var(--tm-h, 340px) + 14px); }
+    body.tm-on #scoreboard { bottom: calc(48px + var(--tm-h, 180px) + 14px); }
 
   </style>
 </head>
@@ -844,7 +848,7 @@ function statsHTML() {
 
 // Évolution du score au fil du match (courbes en escalier)
 function graphSVG() {
-  const W = 900, H = 230, L = 40, R = 10, T = 10, B = 30, d = md.dur * 60, pts = md.log;
+  const W = 1300, H = 150, L = 36, R = 10, T = 8, B = 22, d = md.dur * 60, pts = md.log;
   const xmax = Math.max(2 * d, md.now, ...pts.map(p => p.x));
   const ymax = Math.max(5, state.homeScore, state.awayScore);
   const X = x => L + (W - L - R) * x / xmax, Y = y => H - B - (H - B - T) * y / ymax;
@@ -854,15 +858,15 @@ function graphSVG() {
     return path + ` L${X(Math.max(md.now, pts.length ? pts[pts.length - 1].x : 0))} ${Y(prev)}`;
   };
   let g = '';
-  const step = Math.ceil(ymax / 5);
+  const step = Math.ceil(ymax / 4);
   for (let y = 0; y <= ymax; y += step)
-    g += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" stroke="rgba(255,255,255,.2)"/><text x="${L - 8}" y="${Y(y) + 5}" fill="rgba(255,255,255,.75)" font-size="14" text-anchor="end">${y}</text>`;
+    g += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" stroke="rgba(255,255,255,.2)"/><text x="${L - 6}" y="${Y(y) + 5}" fill="rgba(255,255,255,.75)" font-size="14" text-anchor="end">${y}</text>`;
   g += `<line x1="${X(d)}" x2="${X(d)}" y1="${T}" y2="${H - B}" stroke="rgba(255,255,255,.5)" stroke-dasharray="6 6"/>`;
   for (let m = 0; m * 60 <= xmax; m += 10)
-    g += `<text x="${X(m * 60)}" y="${H - 8}" fill="rgba(255,255,255,.75)" font-size="14" text-anchor="middle">${m}'</text>`;
-  g += `<path d="${line('h')}" fill="none" stroke="#FFFFFF" stroke-width="4"/><path d="${line('a')}" fill="none" stroke="#F5C400" stroke-width="4"/>`;
+    g += `<text x="${X(m * 60)}" y="${H - 5}" fill="rgba(255,255,255,.75)" font-size="14" text-anchor="middle">${m}'</text>`;
+  g += `<path d="${line('h')}" fill="none" stroke="#FFFFFF" stroke-width="3"/><path d="${line('a')}" fill="none" stroke="#F5C400" stroke-width="3"/>`;
   return `<div class="legend"><span><i style="background:#FFFFFF"></i>${esc(tname('home'))}</span><span><i style="background:#F5C400"></i>${esc(tname('away'))}</span></div>
-          <svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;
+          <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${g}</svg>`;
 }
 
 // Le panneau n'apparaît que pendant un temps mort, selon le choix fait sur le panneau de contrôle.
