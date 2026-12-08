@@ -400,6 +400,25 @@
     outline: none;
   }
   .period-duration input:focus { border-color: var(--red); }
+  .period-duration { flex-wrap: wrap; }
+  .period-duration select {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700; padding: 4px 2px; outline: none;
+  }
+  .period-duration select:focus { border-color: var(--red); }
+
+  /* ── FORMAT DU MATCH (préréglages) ── */
+  #preset-panel { grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px 18px; }
+  .preset-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .btn-preset {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: 4px; cursor: pointer;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+    padding: 8px 6px; transition: background 0.15s, border-color 0.15s;
+  }
+  .btn-preset small { display: block; font-family: 'Barlow', sans-serif; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.03em; text-transform: none; margin-top: 2px; }
+  .btn-preset:hover { border-color: var(--red); }
+  .btn-preset.on { background: var(--red-dim); border-color: var(--red); color: #fff; }
+  .btn-preset.on small { color: #ddd; }
 
   .remaining-label {
     margin-top: 6px;
@@ -822,6 +841,17 @@
 
 <main class="tab-match">
 
+  <!-- FORMAT DU MATCH : préréglages (nombre de périodes × durée) -->
+  <div id="preset-panel">
+    <div class="section-title">Format du match</div>
+    <div class="preset-row">
+      <button class="btn-preset" data-nb="3" data-dur="11" onclick="setMatchFormat(3,11,this)">-11<small>3 × 11 min</small></button>
+      <button class="btn-preset" data-nb="2" data-dur="20" onclick="setMatchFormat(2,20,this)">-13<small>2 × 20 min</small></button>
+      <button class="btn-preset" data-nb="2" data-dur="25" onclick="setMatchFormat(2,25,this)">-15<small>2 × 25 min</small></button>
+      <button class="btn-preset" data-nb="2" data-dur="30" onclick="setMatchFormat(2,30,this)">-18/Séniors<small>2 × 30 min</small></button>
+    </div>
+  </div>
+
   <!-- ONGLETS -->
   <div id="tabs">
     <button class="tab-b on" id="tab-b-match" onclick="showTab('match')">Match</button>
@@ -908,6 +938,10 @@
         <button class="btn-period" onclick="nextPeriodCtrl()">Suivante ▶ <span class="shortcut-hint">P</span></button>
       </div>
       <div class="period-duration">
+        <label for="input-nb-periods">Périodes</label>
+        <select id="input-nb-periods" onchange="setNbPeriods()">
+          <option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option>
+        </select>
         <label for="input-period-duration">Durée (min)</label>
         <input type="number" id="input-period-duration" min="1" max="60" value="30" onchange="setPeriodDuration()">
       </div>
@@ -1202,9 +1236,25 @@
 
   const MAX_MIN2 = 3;
   // Périodes : 1 = 1ère MT, 2 = Mi-temps, 3 = 2ème MT, 4 = Fin du match, 5 = Tirs au but
-  const PERIOD_LABELS = ['', '1ÈRE MI-TEMPS', 'MI-TEMPS', '2ÈME MI-TEMPS', 'FIN DU MATCH', 'TIRS AU BUT'];
-  const PERIOD_OFFSET = [0, 0, 1, 1, 2, 2];   // nb de mi-temps écoulées (pour le graphique)
-  const PERIOD_SHOOTOUT = 5;
+  // La séquence dépend du nombre de périodes (kinds : play | break | end | so) :
+  //   2 périodes → 1ère MT · Mi-temps · 2ème MT · Fin du match · Tirs au but
+  //   3 périodes → 1ère MT · Mi-temps · 2ème MT · Mi-temps · 3ème MT · Fin du match · Tirs au but
+  let PERIOD_LABELS, PERIOD_KINDS, PERIOD_OFFSET, PERIOD_SHOOTOUT;   // PERIOD_OFFSET : nb de périodes écoulées (graphique)
+  function applyPeriodConfig(n) {
+    n = Math.max(1, Math.min(4, n || 2));
+    const labels = [''], kinds = [''], offs = [0];
+    let plays = 0;
+    for (let k = 1; k <= n; k++) {
+      const ord = k === 1 ? '1ÈRE' : k + 'ÈME';
+      labels.push(ord + ' MI-TEMPS'); kinds.push('play'); offs.push(plays); plays++;
+      if (k < n) { labels.push('MI-TEMPS'); kinds.push('break'); offs.push(plays); }
+    }
+    labels.push('FIN DU MATCH'); kinds.push('end'); offs.push(plays);
+    labels.push('TIRS AU BUT'); kinds.push('so'); offs.push(plays);
+    PERIOD_LABELS = labels; PERIOD_KINDS = kinds; PERIOD_OFFSET = offs; PERIOD_SHOOTOUT = labels.length - 1;
+    ctrl.nbPeriods = n;
+  }
+  applyPeriodConfig(2);
 
   let timerIv = null;
   let ctrlTimeoutIv = null;
@@ -1291,7 +1341,7 @@
         document.getElementById('shootout-panel').classList.toggle('show', ctrl.period === PERIOD_SHOOTOUT);
         if (ctrl.period === PERIOD_SHOOTOUT && prevPeriod !== PERIOD_SHOOTOUT) renderShootoutCtrl();
         // Mi-temps, fin du match et tirs au but : le chrono est stoppé automatiquement.
-        if (prevPeriod !== ctrl.period && [2, 4, 5].includes(ctrl.period) && ctrl.timerRunning) {
+        if (prevPeriod !== ctrl.period && PERIOD_KINDS[ctrl.period] !== 'play' && ctrl.timerRunning) {
           send('timer', { cmd: 'pause' });
         }
         syncMatch();
@@ -1440,9 +1490,7 @@
       ctrl.timerSeconds++;
       updateTimerDisplay();
       tickMin2();
-      if (ctrl.timerSeconds >= ctrl.periodDurationMinutes * 60) {
-        send('timer', { cmd: 'pause' });
-      }
+      if (ctrl.timerSeconds >= ctrl.periodDurationMinutes * 60) periodEndReached();
     }, 1000);
   }
 
@@ -1511,19 +1559,67 @@
     const v = parseInt(document.getElementById('input-period-duration').value, 10);
     ctrl.periodDurationMinutes = (v && v > 0) ? v : 30;
     updateRemainingDisplay();
-    if (ctrl.timerRunning && ctrl.timerSeconds >= ctrl.periodDurationMinutes * 60) {
-      send('timer', { cmd: 'pause' });
-    }
+    if (ctrl.timerRunning && ctrl.timerSeconds >= ctrl.periodDurationMinutes * 60) periodEndReached();
+    updateFormatButtons();
     syncMatch();
+  }
+
+  // ── FORMAT DU MATCH ──
+  function updateFormatButtons() {
+    document.querySelectorAll('.btn-preset').forEach(b => {
+      b.classList.toggle('on', +b.dataset.nb === ctrl.nbPeriods && +b.dataset.dur === ctrl.periodDurationMinutes);
+    });
+  }
+
+  // Applique un format : nombre de périodes + durée. Retour à la 1ère période, chrono à zéro (score et noms conservés).
+  function doSetFormat(nb, dur) {
+    clearInterval(timerIv);
+    ctrl.timerRunning = false; ctrl.timerSeconds = 0;
+    applyPeriodConfig(nb);
+    ctrl.period = 1;
+    ctrl.periodDurationMinutes = dur;
+    document.getElementById('input-period-duration').value = dur;
+    document.getElementById('input-nb-periods').value = ctrl.nbPeriods;
+    document.getElementById('ctrl-period').textContent = PERIOD_LABELS[1];
+    document.getElementById('shootout-panel').classList.remove('show');
+    bc.postMessage({ action: 'config', payload: { nb: ctrl.nbPeriods, dur } });
+    updateTimerDisplay();
+    updateChronoToggleButton();
+    updateFormatButtons();
+    syncMatch();
+    document.getElementById('status-bar').innerHTML = `<span class="status-ok">✓ Format : ${ctrl.nbPeriods} période${ctrl.nbPeriods > 1 ? 's' : ''} de ${dur} min</span>`;
+  }
+
+  // Si le match a déjà commencé, un 2e clic est demandé (le bouton devient rouge 3 s)
+  function setMatchFormat(nb, dur, btn) {
+    const inProgress = ctrl.period > 1 || ctrl.timerSeconds > 0;
+    if (inProgress && btn) confirmClick(btn, () => doSetFormat(nb, dur), 'Match en cours : confirmer');
+    else doSetFormat(nb, dur);
+  }
+
+  function setNbPeriods() {
+    doSetFormat(parseInt(document.getElementById('input-nb-periods').value, 10) || 2, ctrl.periodDurationMinutes);
   }
 
   function nextPeriodCtrl()     { send('period',{dir:1}); }
   function previousPeriodCtrl() { send('period',{dir:-1}); }
 
   function toggleChronoCtrl() {
-    // Pas de chrono pendant la mi-temps ni après la fin du match.
-    if (!ctrl.timerRunning && (ctrl.period === 2 || ctrl.period === 4)) return;
-    send('timer', { cmd: ctrl.timerRunning ? 'pause' : 'start' });
+    if (ctrl.timerRunning) { send('timer', { cmd: 'pause' }); return; }
+    const kind = PERIOD_KINDS[ctrl.period];
+    if (kind === 'end' || kind === 'so') return;   // pas de chrono après la fin du match
+    if (kind === 'break') {
+      // Mi-temps / pause : dès l'activation du chrono, on passe à la période suivante, chrono remis à zéro
+      send('timer', { cmd: 'reset' });
+      send('period', { dir: 1 });
+    }
+    send('timer', { cmd: 'start' });
+  }
+
+  // La durée de la période est atteinte : chrono en pause, puis bascule automatique sur Mi-temps / Pause / Fin du match
+  function periodEndReached() {
+    send('timer', { cmd: 'pause' });
+    if (PERIOD_KINDS[ctrl.period] === 'play') send('period', { dir: 1 });
   }
 
   function updateChronoToggleButton() {
@@ -1580,6 +1676,7 @@
     ctrl.timerSeconds = 0; ctrl.timerRunning = false;
     ctrl.shootout = { home: [], away: [] };
     ctrl.period = 1; ctrl.periodDurationMinutes = 30;
+    applyPeriodConfig(2);
     ctrl.timeout = false; ctrl.timeoutTeam = null;
     ctrl.trc = false; ctrl.visible = true;
     scoreLog = []; statLog.length = 0;
@@ -1607,6 +1704,8 @@
     document.getElementById('ctrl-period').textContent = PERIOD_LABELS[1];
     document.getElementById('shootout-panel').classList.remove('show');
     document.getElementById('input-period-duration').value = 30;
+    document.getElementById('input-nb-periods').value = 2;
+    updateFormatButtons();
     document.getElementById('btn-trc').classList.remove('active');
     const vis = document.getElementById('btn-visibility');
     vis.innerHTML = '👁 Masquer / afficher le score <span class="shortcut-hint">V</span>';
@@ -1644,7 +1743,7 @@
     const map = t => roster[t].map(({num,name,gk,goals,saves,misses}) => ({num,name,gk,goals,saves,misses}));
     bc.postMessage({ action: 'matchData', payload: {
       players: { home: map('home'), away: map('away') },
-      log: scoreLog, shootout: ctrl.shootout, view: tmView, live: liveView, now: graphX(), dur: ctrl.periodDurationMinutes
+      log: scoreLog, shootout: ctrl.shootout, view: tmView, live: liveView, now: graphX(), dur: ctrl.periodDurationMinutes, nb: ctrl.nbPeriods
     }});
   }
 
@@ -2015,6 +2114,7 @@
   updateMin2Slots('home');
   updateMin2Slots('away');
   updateChronoToggleButton();
+  updateFormatButtons();
   restore();
   renderRoster();
   setTmView('stats');
