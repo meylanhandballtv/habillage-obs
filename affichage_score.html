@@ -539,9 +539,33 @@ const state = {
   shootout: { home: [], away: [] },   // un booléen par tir : true = marqué, false = raté
 };
 
-// Périodes : 1 = 1ère MT, 2 = Mi-temps, 3 = 2ème MT, 4 = Fin du match, 5 = Tirs au but
-const PERIOD_LABELS = ['', '1ÈRE MI-TEMPS', 'MI-TEMPS', '2ÈME MI-TEMPS', 'FIN DU MATCH', 'TIRS AU BUT'];
-const PERIOD_SHOOTOUT = 5;
+// Séquence des périodes selon leur nombre (kinds : play | break | end | so), identique à celle du panneau de contrôle :
+//   2 périodes → 1ère MT · Mi-temps · 2ème MT · Fin du match · Tirs au but
+//   3 périodes → 1ère MT · Mi-temps · 2ème MT · Mi-temps · 3ème MT · Fin du match · Tirs au but
+let PERIOD_LABELS, PERIOD_KINDS, PERIOD_SHOOTOUT, NB_PERIODS = 2;
+function buildPeriods(n) {
+  n = Math.max(1, Math.min(4, n || 2));
+  const labels = [''], kinds = [''];
+  for (let k = 1; k <= n; k++) {
+    const ord = k === 1 ? '1ÈRE' : k + 'ÈME';
+    labels.push(ord + ' MI-TEMPS'); kinds.push('play');
+    if (k < n) { labels.push('MI-TEMPS'); kinds.push('break'); }
+  }
+  labels.push('FIN DU MATCH'); kinds.push('end');
+  labels.push('TIRS AU BUT'); kinds.push('so');
+  PERIOD_LABELS = labels; PERIOD_KINDS = kinds; PERIOD_SHOOTOUT = labels.length - 1; NB_PERIODS = n;
+}
+buildPeriods(2);
+
+// Nouveau format choisi sur le panneau de contrôle : retour à la 1ère période, chrono à zéro
+function applyPeriodConfig(n) {
+  buildPeriods(n);
+  exitShootout();
+  resetTimer();
+  state.period = 1;
+  document.getElementById('period-label').textContent = PERIOD_LABELS[1];
+  document.getElementById('timer-block').classList.remove('no-time');
+}
 
 let timerInterval = null;
 
@@ -582,7 +606,7 @@ function nextPeriod(dir = 1) {
   document.getElementById('period-label').textContent = PERIOD_LABELS[state.period];
 
   // Mi-temps et fin du match : le temps n'apparaît plus (et le chrono est stoppé).
-  const noTime = state.period === 2 || state.period === 4;
+  const noTime = PERIOD_KINDS[state.period] === 'break' || PERIOD_KINDS[state.period] === 'end';
   document.getElementById('timer-block').classList.toggle('no-time', noTime);
   if (noTime) pauseTimer();
 
@@ -849,7 +873,7 @@ function statsHTML() {
 // Évolution du score au fil du match (courbes en escalier)
 function graphSVG() {
   const W = 1300, H = 150, L = 36, R = 10, T = 8, B = 22, d = md.dur * 60, pts = md.log;
-  const xmax = Math.max(2 * d, md.now, ...pts.map(p => p.x));
+  const xmax = Math.max((md.nb || 2) * d, md.now, ...pts.map(p => p.x));
   const ymax = Math.max(5, state.homeScore, state.awayScore);
   const X = x => L + (W - L - R) * x / xmax, Y = y => H - B - (H - B - T) * y / ymax;
   const line = k => {
@@ -861,7 +885,8 @@ function graphSVG() {
   const step = Math.ceil(ymax / 4);
   for (let y = 0; y <= ymax; y += step)
     g += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" stroke="rgba(255,255,255,.2)"/><text x="${L - 6}" y="${Y(y) + 5}" fill="rgba(255,255,255,.75)" font-size="14" text-anchor="end">${y}</text>`;
-  g += `<line x1="${X(d)}" x2="${X(d)}" y1="${T}" y2="${H - B}" stroke="rgba(255,255,255,.5)" stroke-dasharray="6 6"/>`;
+  for (let k = 1; k < (md.nb || 2); k++)
+    g += `<line x1="${X(k * d)}" x2="${X(k * d)}" y1="${T}" y2="${H - B}" stroke="rgba(255,255,255,.5)" stroke-dasharray="6 6"/>`;
   for (let m = 0; m * 60 <= xmax; m += 10)
     g += `<text x="${X(m * 60)}" y="${H - 5}" fill="rgba(255,255,255,.75)" font-size="14" text-anchor="middle">${m}'</text>`;
   g += `<path d="${line('h')}" fill="none" stroke="#FFFFFF" stroke-width="3"/><path d="${line('a')}" fill="none" stroke="#F5C400" stroke-width="3"/>`;
@@ -957,8 +982,9 @@ bc.onmessage = (e) => {
     case 'trc':        toggleTrc(); break;
     case 'shootout':   shootoutAction(payload.team, payload.cmd); break;
     case 'visibility': toggleScoreboard(); break;
+    case 'config':     applyPeriodConfig(payload.nb); break;
     case 'newMatch':   location.reload(); break;   // « Nouveau match » du panneau de contrôle : tout repart à zéro
-    case 'matchData':  md = payload; trackChanges(payload); renderScorers(); renderTm(true); break;
+    case 'matchData':  if (payload.nb && payload.nb !== NB_PERIODS) applyPeriodConfig(payload.nb); md = payload; trackChanges(payload); renderScorers(); renderTm(true); break;
     case 'setNames':
       if(payload.home) document.getElementById('home-name').textContent = payload.home.toUpperCase();
       if(payload.away) document.getElementById('away-name').textContent = payload.away.toUpperCase();
