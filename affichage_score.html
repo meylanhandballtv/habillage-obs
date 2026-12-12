@@ -824,12 +824,13 @@ const pkey = (t, p) => `${t}|${p.num}|${p.name}`;
 
 function trackChanges(n) {
   ['home', 'away'].forEach(t => n.players[t].forEach(p => {
-    const k = pkey(t, p), c = p.gk ? p.saves : p.goals;
-    if (seeded && c > (lastCount[k] || 0)) {
+    const k = pkey(t, p), ck = k + (p.gk ? '|gk' : ''), c = p.gk ? p.saves : p.goals;
+    // le compteur suivi dépend du poste (arrêts pour un gardien, buts sinon) : un changement de poste n'affiche rien
+    if (seeded && lastCount[ck] !== undefined && c > lastCount[ck]) {
       shownUntil[k] = Date.now() + SCORER_DISPLAY_MS;
       setTimeout(renderScorers, SCORER_DISPLAY_MS + 50);
     }
-    lastCount[k] = c;
+    lastCount[ck] = c;
   }));
   seeded = true;
 }
