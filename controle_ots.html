@@ -1143,7 +1143,7 @@
       <div class="kb-row"><span class="kb-key">F / G</span><span class="kb-desc">Tirs au but : domicile marqué / raté</span></div>
       <div class="kb-row"><span class="kb-key">J / K</span><span class="kb-desc">Tirs au but : extérieur marqué / raté</span></div>
       <div class="kb-row"><span class="kb-key">⇧F / ⇧J</span><span class="kb-desc">Annuler le dernier tir (domicile / extérieur)</span></div>
-      <div class="kb-row"><span class="kb-key">B / 7 / T / S / A</span><span class="kb-desc">Onglet Statistiques, menu d'un joueur : but / but 7m / tir raté / tir arrêté / arrêt (gardien) ; J / 2 / D / R : jaune / 2 min / rouge / bleu ; ⌫ annule, Échap ferme</span></div>
+      <div class="kb-row"><span class="kb-key">B / 7 / T / S / A / G</span><span class="kb-desc">Onglet Statistiques, menu d'un joueur : but / but 7m / tir raté / tir arrêté / arrêt (gardien) / nommer gardien ; J / 2 / D / R : jaune / 2 min / rouge / bleu ; ⌫ annule, Échap ferme</span></div>
     </div>
   </div>
 
@@ -1760,6 +1760,7 @@
       if (!d) return;
       ['home','away'].forEach(t => roster[t] = (d[t] || []).map(p => ({ ...p, goals: 0, saves: 0, misses: 0, m7: 0, stopped: 0 })));
       nextId = d.nextId || 1;
+      ['home','away'].forEach(t => { const g = roster[t].filter(x => x.gk); g.slice(0, -1).forEach(x => { x.gk = false; }); });
     } catch (e) {}
   }
 
@@ -1768,6 +1769,7 @@
     const nm = document.getElementById(`pl-${tm}-name`);
     const gk = document.getElementById(`pl-${tm}-gk`);
     if (n.value === '' && !nm.value.trim()) return;
+    if (gk.checked) roster[tm].forEach(x => { x.gk = false; });   // un seul gardien actif par équipe
     roster[tm].push({ id: nextId++, num: parseInt(n.value, 10) || 0, name: nm.value.trim().toUpperCase(), gk: gk.checked, goals: 0, saves: 0, misses: 0, m7: 0, stopped: 0 });
     n.value = ''; nm.value = ''; gk.checked = false; n.focus();
     persist(); renderRoster(); syncMatch();
@@ -2028,6 +2030,10 @@
     };
     (p.gk ? STAT_MENU_GK : STAT_MENU_FIELD).forEach(it => item(it[0], it[1], it[2], () => statAct(it[3])));
     list.append(mkEl('div', 'sm-sep'));
+    const curGk = roster[tm].find(x => x.gk && x.id !== p.id);
+    item('🧤', p.gk ? 'Gardien actuel : repasser joueur de champ'
+                    : (curGk ? 'Nommer gardien (remplace le n°' + curGk.num + ')' : 'Nommer gardien'), 'G', () => statAct('setgk'));
+    list.append(mkEl('div', 'sm-sep'));
     item('🟨', 'Avertissement (carton jaune)', 'J', () => statAct('yellow'), !!p.yc);
     item('⏱️', 'Exclusion 2 minutes' + (p.ex ? ' (' + p.ex + '/3)' : ''), '2', () => statAct('min2'));
     item('🟥', 'Carton rouge (disqualification)', 'D', () => statAct('red'), !!p.rc);
@@ -2054,8 +2060,27 @@
       closeStatModal();
       return;
     }
+    if (action === 'setgk') { setGoalkeeper(tm, id); closeStatModal(); return; }
     playerAction(tm, id, 1, action);
     closeStatModal();
+  }
+
+  // Un seul gardien actif par équipe : nommer un gardien remplace l'actuel (qui redevient joueur de champ).
+  // Sur le gardien actuel, la même commande le repasse joueur de champ.
+  function setGoalkeeper(tm, id) {
+    const p = roster[tm].find(x => x.id === id);
+    if (!p) return;
+    const nm = p.name || ('n°' + p.num);
+    if (p.gk) {
+      p.gk = false;
+      statMsg(nm + ' n\'est plus gardien (aucun gardien dans cette équipe).', true);
+    } else {
+      const prev = roster[tm].find(x => x.gk);
+      roster[tm].forEach(x => { x.gk = false; });
+      p.gk = true;
+      statMsg(nm + ' est maintenant gardien' + (prev ? ' (à la place de ' + (prev.name || 'n°' + prev.num) + ')' : '') + '.', false);
+    }
+    persist(); renderRoster(); syncMatch();
   }
 
   function undoStat() {
@@ -2079,6 +2104,7 @@
     else if (k === 't') { e.preventDefault(); statAct('miss'); }
     else if (k === 's' && !p.gk) { e.preventDefault(); statAct('stopped'); }
     else if (k === 'a' && p.gk) { e.preventDefault(); statAct('save'); }
+    else if (k === 'g') { e.preventDefault(); statAct('setgk'); }
     else if (k === 'j') { e.preventDefault(); statAct('yellow'); }
     else if (k === '2' || k === 'é') { e.preventDefault(); statAct('min2'); }   // « é » = touche 2 sans Maj sur AZERTY
     else if (k === 'd') { e.preventDefault(); statAct('red'); }
