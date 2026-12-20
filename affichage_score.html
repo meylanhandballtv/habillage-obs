@@ -945,7 +945,7 @@ function sancStat(kind, ex) {
   const card = c => { const e = document.createElement('i'); e.className = 'cd ' + c; return e; };
   const label = t => { const e = document.createElement('span'); e.className = 'sanc-txt'; e.textContent = t; return e; };
   if (kind === 'yellow') b.append(card('y'), label('CARTON JAUNE'));
-  else if (kind === 'min2') b.append(label((ex <= 1 ? '1ÈME' : ex + 'ÈME') + ' EXCLUSION DE 2 MINUTES'));
+  else if (kind === 'min2') b.append(label((ex <= 1 ? '1ÈRE' : ex + 'ÈME') + ' EXCLUSION DE 2 MINUTES'));
   else if (kind === 'red3') b.append(card('r'), label('3ÈME EXCLUSION DE 2 MINUTES'));
   else if (kind === 'red') b.append(card('r'), label('DISQUALFICATION DIRECTE'));
   else if (kind === 'blue') b.append(card('b'), label('DISQUALIFICATION AVEC RAPPORT'));
