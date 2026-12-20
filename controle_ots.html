@@ -828,6 +828,22 @@
   .sc-card.r { background: #D92B2B; }
   .sc-card.b { background: #1565C0; }
   .sm-sheet { max-height: 92vh; overflow-y: auto; }
+
+  /* ── GÉNÉRIQUE ── */
+  #credits-panel { grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px 18px; }
+  #credits-text {
+    width: 100%; min-height: 150px; resize: vertical;
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 4px;
+    color: var(--text); font-family: 'Barlow', sans-serif; font-size: 14px; padding: 8px 10px; outline: none;
+  }
+  #credits-text:focus { border-color: var(--red); }
+  .credits-bar { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+  .credits-bar input[type=number] {
+    width: 60px; background: var(--surface2); border: 1px solid var(--border); border-radius: 4px;
+    color: var(--text); font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700;
+    text-align: center; padding: 6px 2px; outline: none;
+  }
+  .credits-bar label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
 </style>
 </head>
 <body>
@@ -1117,6 +1133,20 @@
     <span class="section-title" style="margin:0 0 0 16px">Afficher en direct :</span>
     <button class="btn-overlay live-view" data-v="stats" onclick="toggleLiveView('stats')" title="Affiche / masque les stats à l'écran, même hors temps mort">📊 Stats</button>
     <button class="btn-overlay live-view" data-v="graph" onclick="toggleLiveView('graph')" title="Affiche / masque le graphique à l'écran, même hors temps mort">📈 Graphique</button>
+  </div>
+
+  <!-- GÉNÉRIQUE -->
+  <div id="credits-panel" class="pg-match">
+    <div class="section-title">Générique (remplace le score et le temps, poste par poste)</div>
+    <textarea id="credits-text" spellcheck="false"
+      placeholder="Un poste par ligne :&#10;Poste : Nom 1, Nom 2"></textarea>
+    <div class="credits-bar">
+      <label for="credits-seconds">Durée par poste (s)</label>
+      <input type="number" id="credits-seconds" min="1" max="30" value="4" onchange="saveCredits()">
+      <button class="btn-overlay" id="btn-credits" onclick="toggleCreditsCtrl()">🎬 Lancer le générique</button>
+      <button class="btn-overlay" onclick="confirmClick(this, resetCreditsDefault, 'Cliquer pour confirmer')" title="Remet la liste des postes par défaut (efface les noms saisis)">↺ Postes par défaut</button>
+      <span id="credits-msg" class="hint-row"></span>
+    </div>
   </div>
 
   <!-- RACCOURCIS -->
@@ -2113,7 +2143,7 @@
 
   // Keyboard
   document.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT' || statTarget) return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || statTarget) return;
     const shift = e.shiftKey;
     switch(e.key) {
       case ' ': e.preventDefault(); toggleChronoCtrl(); break;
@@ -2136,12 +2166,99 @@
     }
   });
 
+  // ── GÉNÉRIQUE ──
+  // Format : une ligne par poste → « Poste : Nom 1, Nom 2 »
+  // Les postes sans nom sont ignorés au lancement.
+  const CREDITS_DEFAULT = [
+    'Responsable de retransmission : ',
+    'Réalisateur : ',
+    'Commentateur(s) : ',
+    'Officiel technique score et statistiques : ',
+    'Caméra plan large : ',
+    'Caméra plan terrain : ',
+    ': © 2027 Meylan Handball TV – Tous droits réservés'
+  ].join('\n');
+
+  function resetCreditsDefault() {
+    document.getElementById('credits-text').value = CREDITS_DEFAULT;
+    saveCredits();
+  }
+
+  let creditsRunning = false, creditsEndIv = null;
+
+  function parseCredits() {
+    return document.getElementById('credits-text').value
+      .split('\n')
+      .map(l => l.trim())
+      .filter(Boolean)
+      .map(l => {
+        const i = l.indexOf(':');
+        if (i === -1) return { role: l, names: [] };
+        return {
+          role: l.slice(0, i).trim(),
+          names: l.slice(i + 1).split(/[,;]/).map(n => n.trim()).filter(Boolean)
+        };
+      })
+      .filter(it => it.role && it.names.length);
+  }
+
+  function saveCredits() {
+    try {
+      localStorage.setItem('mhbtv_credits', JSON.stringify({
+        text: document.getElementById('credits-text').value,
+        seconds: document.getElementById('credits-seconds').value
+      }));
+    } catch (e) {}
+  }
+
+  function restoreCredits() {
+    try {
+      const d = JSON.parse(localStorage.getItem('mhbtv_credits') || 'null');
+      if (d) {
+        document.getElementById('credits-text').value = d.text || '';
+        document.getElementById('credits-seconds').value = d.seconds || 4;
+      }
+    } catch (e) {}
+    const ta = document.getElementById('credits-text');
+    if (!ta.value.trim()) ta.value = CREDITS_DEFAULT;
+    ta.addEventListener('input', saveCredits);
+  }
+
+  function setCreditsUI(on) {
+    creditsRunning = on;
+    const b = document.getElementById('btn-credits');
+    b.textContent = on ? '⏹ Arrêter le générique' : '🎬 Lancer le générique';
+    b.classList.toggle('active', on);
+  }
+
+  function toggleCreditsCtrl() {
+    const msg = document.getElementById('credits-msg');
+    if (creditsRunning) {
+      bc.postMessage({ action: 'credits', payload: { cmd: 'stop' } });
+      clearTimeout(creditsEndIv);
+      setCreditsUI(false);
+      msg.textContent = '';
+      return;
+    }
+    const items = parseCredits();
+    if (!items.length) { msg.textContent = 'Renseigne au moins un nom.'; return; }
+    const seconds = Math.max(1, parseInt(document.getElementById('credits-seconds').value, 10) || 4);
+    saveCredits();
+    bc.postMessage({ action: 'credits', payload: { cmd: 'start', items, seconds } });
+    setCreditsUI(true);
+    msg.textContent = items.length + ' poste' + (items.length > 1 ? 's' : '');
+    // le bouton se remet tout seul à la fin (durée + 0,5 s de transition entre chaque poste + lancement)
+    clearTimeout(creditsEndIv);
+    creditsEndIv = setTimeout(() => { setCreditsUI(false); msg.textContent = ''; }, (items.length * (seconds + 0.5) + 1) * 1000);
+  }
+
   // Initialisation
   updateMin2Slots('home');
   updateMin2Slots('away');
   updateChronoToggleButton();
   updateFormatButtons();
   restore();
+  restoreCredits();
   renderRoster();
   setTmView('stats');
   setInterval(syncMatch, 3000);   // resynchronise l'overlay s'il est rechargé en cours de match
