@@ -467,6 +467,70 @@
     /* Pendant l'affichage du panneau : la barre monte juste au-dessus (hauteur mesurée en JS dans --tm-h) */
     body.tm-on #scoreboard { bottom: calc(48px + var(--tm-h, 180px) + 14px); }
 
+    /* ── GÉNÉRIQUE : la barre reste affichée, seuls le score et le temps sont remplacés ── */
+    /* Recouvre exactement la barre de score (même longueur, même hauteur) */
+    #credits-center {
+      display: flex;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+      position: absolute;
+      top: 0; right: 0; bottom: 0; left: 0;
+      z-index: 5;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 40px;
+      background: rgba(43, 87, 155, 0.96);
+      text-align: center;
+    }
+    #credits-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    #credits-inner.show { opacity: 1; }
+    #credits-role {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.8);
+      line-height: 1;
+    }
+    #credits-names {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fff;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    /* Pendant le générique : score et temps disparaissent, le reste de la barre (équipes) reste */
+    /* opacité (et non display) : la barre garde exactement sa longueur, et tout se fond en douceur */
+    #score-center > .score-digit,
+    #timer-block,
+    .team-name { transition: opacity 0.5s ease; }
+    .team-block { transition: background 0.5s ease; }
+    body.credits-on #score-center > .score-digit,
+    body.credits-on #timer-block { opacity: 0; }
+    body.credits-on #credits-center { opacity: 1; }
+    /* Noms d'équipes retirés, toute la barre d'une seule couleur */
+    body.credits-on .team-name { opacity: 0; }
+    body.credits-on .team-block { background: rgba(43, 87, 155, 0.96); }
+    body.credits-on #score-center { border-color: transparent; }
+    body.credits-on .scorers,
+    body.credits-on .so-row { display: none !important; }
+    body.credits-on #tm-panel,
+    body.credits-on #timeout-banner,
+    body.credits-on #so-banner { opacity: 0 !important; }
+    body.credits-on.tm-on #scoreboard { bottom: 48px; }
+
   </style>
 </head>
 
@@ -512,6 +576,13 @@
         <div id="period-label">1ÈRE MI-TEMPS</div>
       </div>
       <div class="score-digit" id="away-score">0</div>
+      <!-- Générique : prend la place du score et du temps -->
+      <div id="credits-center">
+        <div id="credits-inner">
+          <div id="credits-role"></div>
+          <div id="credits-names"></div>
+        </div>
+      </div>
     </div>
 
     <!-- Away team -->
@@ -930,6 +1001,49 @@ function renderTm(force) {
 }
 setInterval(renderTm, 300);
 
+// ── GÉNÉRIQUE ──
+// items : [{ role: 'Commentateur', names: ['Paul', 'Marc'] }, ...] — affichés l'un après l'autre
+// à la place du score et du temps ; le reste de la barre reste affiché.
+let creditsTimer = null;
+
+function stopCredits() {
+  clearTimeout(creditsTimer);
+  document.getElementById('credits-inner').classList.remove('show');
+  // le score et le temps reviennent une fois le fondu terminé
+  creditsTimer = setTimeout(() => document.body.classList.remove('credits-on'), 400);
+}
+
+function startCredits(items, seconds) {
+  clearTimeout(creditsTimer);
+  const inner = document.getElementById('credits-inner');
+  inner.classList.remove('show');
+  items = (items || []).filter(it => it && it.role);
+  if (!items.length) { document.body.classList.remove('credits-on'); return; }
+  const roleEl = document.getElementById('credits-role');
+  const namesEl = document.getElementById('credits-names');
+  const showMs = Math.max(1, seconds || 4) * 1000;
+  let i = 0;
+
+  const step = () => {
+    if (i >= items.length) { stopCredits(); return; }
+    const it = items[i];
+    roleEl.textContent = it.role;
+    namesEl.textContent = (it.names || []).join(' · ');
+    inner.classList.add('show');
+    creditsTimer = setTimeout(() => {
+      inner.classList.remove('show');
+      creditsTimer = setTimeout(() => { i++; step(); }, 500);   // petit blanc entre deux postes
+    }, showMs);
+  };
+
+  const sb = document.getElementById('scoreboard');
+  const cc = document.getElementById('credits-center');
+  cc.style.width = sb.offsetWidth + 'px';    // même longueur que la barre de score
+  cc.style.right = 'auto';
+  document.body.classList.add('credits-on');
+  creditsTimer = setTimeout(step, 500);   // la barre apparaît d'abord en fondu, puis le premier poste
+}
+
 // ── KEYBOARD BINDINGS ── (raccourcis propres à la fenêtre overlay elle-même)
 // Space         → Play/Pause timer
 // R             → Reset timer
@@ -987,6 +1101,7 @@ bc.onmessage = (e) => {
     case 'visibility': toggleScoreboard(); break;
     case 'config':     applyPeriodConfig(payload.nb); break;
     case 'newMatch':   location.reload(); break;   // « Nouveau match » du panneau de contrôle : tout repart à zéro
+    case 'credits':    if (payload.cmd === 'start') startCredits(payload.items, payload.seconds); else stopCredits(); break;
     case 'matchData':  if (payload.nb && payload.nb !== NB_PERIODS) applyPeriodConfig(payload.nb); md = payload; trackChanges(payload); renderScorers(); renderTm(true); break;
     case 'setNames':
       if(payload.home) document.getElementById('home-name').textContent = payload.home.toUpperCase();
